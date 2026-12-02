@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * Codeforces AI Analytics Server — src/index.ts
+ * Codeforces AI Analytics Server � src/index.ts
  *
  * Architecture:
- *  • Express HTTP server (port 8080 for Google Cloud Run)
- *  • MCP protocol delivered via SSEServerTransport (/sse + /messages)
- *  • MongoDB caching via Mongoose (24-hour TTL)
- *  • TensorFlow rating prediction via Python child_process
+ *  � Express HTTP server (port 8080 for Google Cloud Run)
+ *  � MCP protocol delivered via SSEServerTransport (/sse + /messages)
+ *  � MongoDB caching via Mongoose (24-hour TTL)
+ *  � TensorFlow rating prediction via Python child_process
+ *  � RAG integration via FastAPI backend
  */
 
 import "dotenv/config";
@@ -30,8 +31,11 @@ import {
   UserProfileCache,
   RatingHistoryCache,
 } from "./db.js";
+import { retrieveCodeChunks, retrieveCodeChunksTool } from "./tools/retrieve.js";
+import { generateImprovementPlan, generateImprovementPlanTool } from "./tools/generate.js";
+import { analyzeRatingTrajectory, analyzeRatingTrajectoryTool } from "./tools/analyze.js";
 
-// ─── Path helpers ──────────────────────────────────────────────────────────────
+// --- Path helpers --------------------------------------------------------------
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,7 +43,7 @@ const __dirname = path.dirname(__filename);
 // Resolve to <project-root>/ai/predict.py regardless of CWD
 const AI_SCRIPT = path.resolve(__dirname, "../../ai/predict.py");
 
-// ─── Types ─────────────────────────────────────────────────────────────────────
+// --- Types ---------------------------------------------------------------------
 
 interface CodeforcesUser {
   handle: string;
@@ -122,7 +126,7 @@ interface CodeforcesRatingChange {
   newRating: number;
 }
 
-// ─── Codeforces API Client (with MongoDB caching) ──────────────────────────────
+// --- Codeforces API Client (with MongoDB caching) ------------------------------
 
 class CodeforcesAPI {
   private readonly baseUrl = "https://codeforces.com/api";
@@ -156,7 +160,7 @@ class CodeforcesAPI {
     }
   }
 
-  // ── getUserInfo — with MongoDB cache ────────────────────────────────────────
+  // -- getUserInfo � with MongoDB cache ----------------------------------------
 
   async getUserInfo(handles: string[]): Promise<CodeforcesUser[]> {
     // For simplicity, cache only single-handle lookups
@@ -187,7 +191,7 @@ class CodeforcesAPI {
     });
   }
 
-  // ── getUserRating — with MongoDB cache ──────────────────────────────────────
+  // -- getUserRating � with MongoDB cache --------------------------------------
 
   async getUserRating(handle: string): Promise<CodeforcesRatingChange[]> {
     const key = handle.toLowerCase();
@@ -211,7 +215,7 @@ class CodeforcesAPI {
     return data;
   }
 
-  // ── Other API methods (no cache needed for these) ───────────────────────────
+  // -- Other API methods (no cache needed for these) ---------------------------
 
   async getUserStatus(
     handle: string,
@@ -244,7 +248,7 @@ class CodeforcesAPI {
   }
 }
 
-// ─── Python prediction helper ──────────────────────────────────────────────────
+// --- Python prediction helper --------------------------------------------------
 
 function runPythonPredictor(ratings: number[]): Promise<object> {
   return new Promise((resolve, reject) => {
@@ -269,17 +273,24 @@ function runPythonPredictor(ratings: number[]): Promise<object> {
   });
 }
 
-// ─── MCP Server ────────────────────────────────────────────────────────────────
+// --- MCP Server ----------------------------------------------------------------
 
 class CodeforcesServer {
   private mcpServer: Server;
   private api: CodeforcesAPI;
+  private ragApiUrl: string;
+  private httpClient: AxiosInstance;
 
   constructor() {
     this.mcpServer = new Server(
       { name: "codeforces-ai-analytics", version: "2.0.0" }
     );
     this.api = new CodeforcesAPI();
+    this.ragApiUrl = process.env.RAG_API_URL || "http://localhost:8001";
+    this.httpClient = axios.create({
+      baseURL: this.ragApiUrl,
+      timeout: 120000, // 2 min for generation
+    });
     this.setupHandlers();
   }
 
@@ -287,7 +298,7 @@ class CodeforcesServer {
     return this.mcpServer;
   }
 
-  // ── Resource Handlers ────────────────────────────────────────────────────────
+  // -- Resource Handlers --------------------------------------------------------
 
   private setupHandlers(): void {
     this.mcpServer.setRequestHandler(ListResourcesRequestSchema, async () => ({
@@ -310,6 +321,12 @@ class CodeforcesServer {
           description: "Access to Codeforces problem information",
           mimeType: "application/json",
         },
+        {
+          uri: "codeforces://user/{handle}",
+          name: "Codeforces User Profile",
+          description: "Per-user resource with RAG context",
+          mimeType: "application/json",
+        },
       ],
     }));
 
@@ -325,6 +342,9 @@ class CodeforcesServer {
               "get_user_submissions",
               "get_user_rating",
               "predict_future_rating",
+              "retrieve_code_chunks",
+              "generate_improvement_plan",
+              "analyze_rating_trajectory",
             ],
           },
           "codeforces://contests": {
@@ -336,6 +356,26 @@ class CodeforcesServer {
             available_operations: ["get_problems"],
           },
         };
+        // Handle dynamic user resource
+        if (uri.startsWith("codeforces://user/")) {
+          return {
+            contents: [
+              {
+                uri,
+                mimeType: "application/json",
+                text: JSON.stringify({
+                  description: "Per-user RAG context",
+                  handle: uri.replace("codeforces://user/", ""),
+                  available_operations: [
+                    "retrieve_code_chunks",
+                    "generate_improvement_plan",
+                    "analyze_rating_trajectory",
+                  ],
+                }, null, 2),
+              },
+            ],
+          };
+        }
         const info = resourceInfo[uri];
         if (!info) throw new Error(`Unknown resource: ${uri}`);
         return {
@@ -346,7 +386,7 @@ class CodeforcesServer {
       }
     );
 
-    // ── Tool Definitions ──────────────────────────────────────────────────────
+    // -- Tool Definitions ------------------------------------------------------
 
     this.mcpServer.setRequestHandler(ListToolsRequestSchema, async () => ({
       tools: [
@@ -453,10 +493,13 @@ class CodeforcesServer {
             required: ["handle"],
           },
         },
+        retrieveCodeChunksTool,
+        generateImprovementPlanTool,
+        analyzeRatingTrajectoryTool,
       ],
     }));
 
-    // ── Tool Execution ────────────────────────────────────────────────────────
+    // -- Tool Execution --------------------------------------------------------
 
     this.mcpServer.setRequestHandler(
       CallToolRequestSchema,
@@ -581,6 +624,36 @@ class CodeforcesServer {
               };
             }
 
+            case "retrieve_code_chunks": {
+              const result = await retrieveCodeChunks(
+                { ragApiUrl: this.ragApiUrl, httpClient: this.httpClient },
+                args as any
+              );
+              return {
+                content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+              };
+            }
+
+            case "generate_improvement_plan": {
+              const result = await generateImprovementPlan(
+                { ragApiUrl: this.ragApiUrl, httpClient: this.httpClient },
+                args as any
+              );
+              return {
+                content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+              };
+            }
+
+            case "analyze_rating_trajectory": {
+              const result = await analyzeRatingTrajectory(
+                { ragApiUrl: this.ragApiUrl, httpClient: this.httpClient },
+                args as any
+              );
+              return {
+                content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+              };
+            }
+
             default:
               throw new Error(`Unknown tool: ${name}`);
           }
@@ -596,7 +669,7 @@ class CodeforcesServer {
   }
 }
 
-// ─── Express App + SSE Transport ──────────────────────────────────────────────
+// --- Express App + SSE Transport ----------------------------------------------
 
 async function main() {
   // 1. Connect to MongoDB
@@ -620,18 +693,18 @@ async function main() {
   const transports = new Map<string, SSEServerTransport>();
 
   /**
-   * GET /sse  — clients connect here to open the SSE stream.
+   * GET /sse  � clients connect here to open the SSE stream.
    * The MCP SDK takes over and streams JSON-RPC messages.
    */
   app.get("/sse", async (req, res) => {
-    console.log("📡 New SSE connection from", req.ip);
+    console.log("?? New SSE connection from", req.ip);
 
     const transport = new SSEServerTransport("/messages", res);
     const sessionId = transport.sessionId;
     transports.set(sessionId, transport);
 
     res.on("close", () => {
-      console.log(`🔌 SSE connection closed: ${sessionId}`);
+      console.log(`?? SSE connection closed: ${sessionId}`);
       transports.delete(sessionId);
     });
 
@@ -639,7 +712,7 @@ async function main() {
   });
 
   /**
-   * POST /messages  — clients send JSON-RPC requests here.
+   * POST /messages  � clients send JSON-RPC requests here.
    * The sessionId query param identifies which SSE stream to reply on.
    */
   app.post("/messages", async (req, res) => {
@@ -661,7 +734,7 @@ async function main() {
   // 4. Start listening
   const PORT = parseInt(process.env.PORT ?? "8080", 10);
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`\n🚀  Codeforces AI Analytics Server running`);
+    console.log(`\n??  Codeforces AI Analytics Server running`);
     console.log(`   HTTP  : http://0.0.0.0:${PORT}`);
     console.log(`   SSE   : http://0.0.0.0:${PORT}/sse`);
     console.log(`   POST  : http://0.0.0.0:${PORT}/messages`);
