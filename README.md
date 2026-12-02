@@ -329,28 +329,3 @@ codeforces-mcp-server/
 | **Dashboard** | Streamlit + Plotly |
 | **Rating Prediction** | TensorFlow/Keras |
 | **Containerization** | Docker + Docker Compose |
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-## Acknowledgments
-
-- **Codeforces API** — For open competitive programming data
-- **Model Context Protocol** — For standardized LLM tool interface
-- **SentenceTransformers / HuggingFace** — For embedding models
-- **ChromaDB** — For vector storage
-- **tree-sitter** — For robust code parsing
-- **Streamlit** — For rapid dashboard development
-
----
-
-## Contact
-
-**P Guru Viswanath** — [GitHub](https://github.com/PGV17) · [LinkedIn](https://linkedin.com/in/guruviswanath)
-
-*Built to showcase production-grade RAG engineering for AI Engineer roles.*
