@@ -19,20 +19,20 @@ Traditional Codeforces analytics show *what* happened (rating deltas). This syst
 
 ```mermaid
 flowchart TB
-    subgraph Ingestion["📥 Ingestion Pipeline"]
+    subgraph Ingestion["Ingestion Pipeline"]
         CF_API["Codeforces API\n(user.rating, user.status)"]
         FIXTURES["Offline Fixtures\n(JSONL, deterministic)"]
         CHUNKER["Structure-Aware Chunker\n(tree-sitter AST: functions, blocks)"]
         ENRICH["Metadata Enrichment\n(tags, rating, verdict, failure patterns)"]
     end
 
-    subgraph Storage["💾 Storage Layer"]
+    subgraph Storage["Storage Layer"]
         MONGO["MongoDB\n(API cache, 24h TTL)"]
         VECTOR["ChromaDB\n(CodeBERT embeddings)"]
         BM25["BM25 Index\n(rank-bm25, lexical)"]
     end
 
-    subgraph RAG["🧠 RAG Engine (FastAPI)"]
+    subgraph RAG["RAG Engine (FastAPI)"]
         RETRIEVE["Hybrid Retrieval\n(BM25 + Dense + RRF)"]
         FILTER["Metadata Filters\n(tag, rating, verdict, date)"]
         RERANK["Cross-Encoder Rerank\n(ms-marco-MiniLM-L-6-v2)"]
@@ -40,19 +40,19 @@ flowchart TB
         GENERATE["Grounded Generation\n(Pydantic schema validation)"]
     end
 
-    subgraph Eval["📊 Evaluation & Observability"]
+    subgraph Eval["Evaluation & Observability"]
         METRICS["Retrieval: Recall@K, nDCG\nGeneration: Citation/Schema\nAnalytics: MAE/RMSE"]
         LATENCY["Stage Latency\nCache Hit/Miss\nToken/Cost"]
     end
 
-    subgraph Dashboard["📈 Streamlit Dashboard"]
+    subgraph Dashboard["Streamlit Dashboard"]
         TRAJ["Rating Trajectory\nDeltas, Volatility, Trends"]
         WEAK["Weakest Tags/Verdicts\nFailure Pattern Breakdown"]
         REC["Retrieved Chunks\nCitations + Recommendations"]
         SYS["System Stats\nLatency, Cache, Tokens"]
     end
 
-    subgraph MCP["🔌 MCP Layer (Express + SSE)"]
+    subgraph MCP["MCP Layer (Express + SSE)"]
         TOOLS["MCP Tools\n(retrieve_chunks, generate_plan,\nanalyze_rating)"]
         SSE["SSE Transport\n/health, /sse, /messages"]
     end
