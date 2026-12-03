@@ -7,6 +7,7 @@ Supports deterministic fixture mode for testing/CI.
 
 import os
 import json
+import time
 import httpx
 import asyncio
 from pathlib import Path
@@ -20,7 +21,11 @@ load_dotenv()
 CF_API_BASE = "https://codeforces.com/api"
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures"
 MAX_SUBMISSIONS = int(os.getenv("MAX_SUBMISSIONS", "500"))
-REQUEST_TIMEOUT = 10.0
+REQUEST_TIMEOUT = 30.0
+PROBLEMSET_CACHE_SECONDS = 3600
+
+_PROBLEMSET_CACHE: Optional[List[Dict[str, Any]]] = None
+_PROBLEMSET_CACHE_AT = 0.0
 
 
 @dataclass
@@ -91,6 +96,22 @@ async def fetch_submissions(client: httpx.AsyncClient, handle: str, max_count: i
     return all_submissions[:max_count]
 
 
+def sort_rating_history(rating_history: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Return rating records in chronological order.
+
+    The live API is already chronological, but fixtures and downstream callers
+    may provide newest-first data. Every analytics path depends on the final
+    record being the current rating.
+    """
+    return sorted(
+        rating_history,
+        key=lambda record: (
+            record.get("ratingUpdateTimeSeconds", 0),
+            record.get("contestId", 0),
+        ),
+    )
+
+
 def load_fixture(handle: str, fixture_type: str) -> List[Dict[str, Any]]:
     """Load data from offline JSONL fixture."""
     fixture_path = FIXTURES_DIR / f"{handle}_{fixture_type}.jsonl"
@@ -138,7 +159,7 @@ async def fetch_all(handle: str, mode: str = "live") -> FetchResult:
     
     if mode == "fixture":
         return FetchResult(
-            rating_history=load_fixture(handle, "rating"),
+            rating_history=sort_rating_history(load_fixture(handle, "rating")),
             submissions=load_fixture(handle, "submissions"),
             user_info=None
         )
@@ -152,7 +173,7 @@ async def fetch_all(handle: str, mode: str = "live") -> FetchResult:
         )
     
     return FetchResult(
-        rating_history=rating_history,
+        rating_history=sort_rating_history(rating_history),
         submissions=submissions,
         user_info=user_info
     )

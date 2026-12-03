@@ -251,9 +251,9 @@ The following is an abridged `ImprovementPlan` response from the mock provider. 
 {
   "handle": "tourist",
   "diagnosis": {
-    "ratingTrend": "declining",
+    "ratingTrend": "improving",
     "volatility": "low",
-    "currentRating": 3615,
+    "currentRating": 3842,
     "maxRating": 3842,
     "totalContests": 10,
     "majorDrops": [],

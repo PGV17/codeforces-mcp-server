@@ -59,9 +59,9 @@ def mock_llm_generate(prompt: str) -> str:
     return json.dumps({
         "handle": handle,
         "diagnosis": {
-            "ratingTrend": "declining",
+            "ratingTrend": "improving",
             "volatility": "low",
-            "currentRating": 3615,
+            "currentRating": 3842,
             "maxRating": 3842,
             "totalContests": 10,
             "majorDrops": [],
@@ -358,7 +358,15 @@ def generate_rating_analysis(
 ) -> Dict[str, Any]:
     """Generate structured rating analysis (simpler, no LLM needed)."""
     from ..predict import predict_rating  # Reuse existing predictor
-    
+
+    rating_history = sorted(
+        rating_history,
+        key=lambda record: (
+            record.get("ratingUpdateTimeSeconds", 0),
+            record.get("contestId", 0),
+        ),
+    )
+
     ratings = [r["newRating"] for r in rating_history]
     
     # Basic stats
