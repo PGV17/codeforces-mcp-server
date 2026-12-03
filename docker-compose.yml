@@ -8,6 +8,9 @@ services:
       MONGO_INITDB_DATABASE: codeforces
     volumes:
       - mongodb_data:/data/db
+    ports:
+      # Host port 27018 avoids collisions with a local MongoDB on 27017.
+      - "127.0.0.1:27018:27017"
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s

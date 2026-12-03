@@ -125,7 +125,7 @@ The first build downloads the CodeBERT embedding model and the cross-encoder rer
 | MCP server | http://localhost:8080 | SSE endpoint and health check |
 | RAG API | http://localhost:8001 | FastAPI REST endpoints |
 | ChromaDB | http://localhost:8000 | Vector database |
-| MongoDB | localhost:27017 | API cache |
+| MongoDB | localhost:27018 | API cache (host access; internal port 27017) |
 
 ### 3. Ingest Demo Data
 
@@ -179,7 +179,7 @@ npm run typecheck    # tsc --noEmit
 
 ### Python RAG API and Dashboard
 
-The Docker stack can provide MongoDB and ChromaDB while the Python services run locally:
+The Docker stack can provide MongoDB and ChromaDB while the Python services run locally. Compose exposes MongoDB on host port `27018` to avoid collisions with a local MongoDB on `27017`, so keep `MONGODB_URI=mongodb://localhost:27018/codeforces` in `.env`.
 
 ```bash
 docker compose up -d mongodb chromadb
@@ -222,10 +222,7 @@ The server exposes the Model Context Protocol over SSE at `http://localhost:8080
   "mcpServers": {
     "codeforces": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "http://localhost:8080/sse"],
-      "env": {
-        "MONGODB_URI": "mongodb://localhost:27017/codeforces"
-      }
+      "args": ["-y", "mcp-remote", "http://localhost:8080/sse"]
     }
   }
 }
@@ -398,7 +395,7 @@ Set the same environment variables described below. Point `CHROMA_HOST` and `MON
 See `.env.example` for the complete list.
 
 ```bash
-MONGODB_URI=mongodb://localhost:27017/codeforces
+MONGODB_URI=mongodb://localhost:27018/codeforces
 CHROMA_HOST=localhost
 CHROMA_PORT=8000
 RAG_API_URL=http://localhost:8001
