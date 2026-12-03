@@ -401,7 +401,7 @@ class EdgeCaseDetector(PatternDetector):
         div_pattern = r"/\s*(\w+)"
         for match in re.finditer(div_pattern, code):
             context = code[max(0, match.start()-50):match.end()+50]
-            if "if" not in context and "??" not in context:
+            if "if" not in context and "!= 0" not in context and "!=0" not in context:
                 matches.append(PatternMatch(
                     pattern=FailurePattern.EDGE_CASE_SINGLE,
                     confidence=0.5,

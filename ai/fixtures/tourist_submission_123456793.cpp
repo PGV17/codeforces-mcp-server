@@ -37,7 +37,7 @@ int main() {
     // Base case: start from node 0
     dp[1][0] = 0;
     
-    // TLE: This loop is O(n * 2^n) = 20 * 2^20 ˜ 20M operations
+    // TLE: This loop is O(n * 2^n) = 20 * 2^20 ~ 20M operations
     // But inner loop also iterates over edges, making it much slower
     for (int mask = 0; mask < (1 << n); ++mask) {
         for (int u = 0; u < n; ++u) {

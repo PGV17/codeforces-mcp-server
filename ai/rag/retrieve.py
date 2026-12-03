@@ -13,6 +13,7 @@ import chromadb
 from chromadb.config import Settings
 
 from ..ingest.index import (
+    build_where_clause,
     get_chroma_client,
     get_or_create_collection,
     hybrid_search,
@@ -39,43 +40,6 @@ class RetrievalStats:
     bm25_results: int = 0
     final_results: int = 0
     cache_hit: bool = False
-
-
-def build_metadata_filters(filters: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-    """Build ChromaDB where clause from filters."""
-    where = {}
-    
-    if not filters:
-        return where
-    
-    if filters.get("tags"):
-        where["tags"] = {"$in": filters["tags"]}
-    
-    if filters.get("min_rating") is not None:
-        where["problemRating"] = {"$gte": filters["min_rating"]}
-    
-    if filters.get("max_rating") is not None:
-        if "problemRating" in where:
-            where["problemRating"]["$lte"] = filters["max_rating"]
-        else:
-            where["problemRating"] = {"$lte": filters["max_rating"]}
-    
-    if filters.get("verdict"):
-        where["verdict"] = filters["verdict"]
-    
-    if filters.get("chunk_type"):
-        where["chunk_type"] = filters["chunk_type"]
-    
-    if filters.get("date_from"):
-        where["ratingUpdateTimeSeconds"] = {"$gte": filters["date_from"]}
-    
-    if filters.get("date_to"):
-        if "ratingUpdateTimeSeconds" in where:
-            where["ratingUpdateTimeSeconds"]["$lte"] = filters["date_to"]
-        else:
-            where["ratingUpdateTimeSeconds"] = {"$lte": filters["date_to"]}
-    
-    return where
 
 
 def retrieve_chunks(
@@ -108,9 +72,8 @@ def retrieve_chunks(
     
     collection = get_or_create_collection(client)
     
-    # Build where clause
-    where_clause = {"handle": handle}
-    where_clause.update(build_metadata_filters(filters))
+    # Build where clause (handle + optional metadata filters)
+    where_clause = build_where_clause(handle, filters)
     
     # Vector search
     vector_start = time.perf_counter()

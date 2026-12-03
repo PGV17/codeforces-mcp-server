@@ -113,11 +113,11 @@ def rerank_for_generation(
         if chunk.problem_rating:
             context_parts.append(f"Rating: {chunk.problem_rating}")
         if chunk.tags:
-            context_parts.append(f"Tags: {", ".join(chunk.tags)}")
+            context_parts.append("Tags: " + ", ".join(chunk.tags))
         if chunk.verdict:
-            context_parts.append(f"Verdict: {chunk.verdict}")
+            context_parts.append("Verdict: " + chunk.verdict)
         if chunk.failure_patterns:
-            context_parts.append(f"Patterns: {", ".join(chunk.failure_patterns)}")
+            context_parts.append("Patterns: " + ", ".join(chunk.failure_patterns))
         
         context = " | ".join(context_parts)
         passage = f"{context}\n{chunk.content}"
@@ -165,6 +165,7 @@ if __name__ == "__main__":
     
     print(f"\nReranked top {len(reranked)}:")
     for i, chunk in enumerate(reranked):
-        print(f"\n{i+1}. {chunk.id} (hybrid: {chunk.metadata.get("rerank_score", 0):.4f}, final: {chunk.score:.4f})")
+        rerank_score = chunk.metadata.get("rerank_score", 0)
+        print(f"\n{i+1}. {chunk.id} (hybrid: {rerank_score:.4f}, final: {chunk.score:.4f})")
         print(f"   {chunk.problem_name} ({chunk.problem_rating}) - {chunk.verdict}")
         print(f"   {chunk.content[:150]}...")

@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-venv \
         build-essential \
         curl \
+        libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # ── 2. Set up a Python virtual-env to isolate TensorFlow from system Python ──
@@ -23,9 +24,10 @@ RUN python3 -m venv $VIRTUAL_ENV
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
 # ── 3. Install Python dependencies ───────────────────────────────────────────
-COPY requirements.txt ./
+# The Node service only needs the TensorFlow predictor, not the full RAG stack.
+COPY requirements-mcp.txt ./
 RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+    && pip install --no-cache-dir -r requirements-mcp.txt
 
 # ── 4. Set working directory for the Node application ────────────────────────
 WORKDIR /app

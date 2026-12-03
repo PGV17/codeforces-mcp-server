@@ -117,43 +117,46 @@ export declare const AnalyzeRatingTrajectoryInputSchema: z.ZodObject<{
 }>;
 export declare const CitationSchema: z.ZodObject<{
     chunkId: z.ZodString;
-    contestId: z.ZodOptional<z.ZodNumber>;
-    submissionId: z.ZodOptional<z.ZodNumber>;
-    problemIndex: z.ZodOptional<z.ZodString>;
-    problemRating: z.ZodOptional<z.ZodNumber>;
-    verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+    contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
     quote: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     chunkId: string;
     quote: string;
-    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-    contestId?: number | undefined;
-    submissionId?: number | undefined;
-    problemIndex?: string | undefined;
-    problemRating?: number | undefined;
+    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+    contestId?: number | null | undefined;
+    submissionId?: number | null | undefined;
+    problemIndex?: string | null | undefined;
+    problemName?: string | null | undefined;
+    problemRating?: number | null | undefined;
 }, {
     chunkId: string;
     quote: string;
-    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-    contestId?: number | undefined;
-    submissionId?: number | undefined;
-    problemIndex?: string | undefined;
-    problemRating?: number | undefined;
+    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+    contestId?: number | null | undefined;
+    submissionId?: number | null | undefined;
+    problemIndex?: string | null | undefined;
+    problemName?: string | null | undefined;
+    problemRating?: number | null | undefined;
 }>;
 export declare const RetrievedChunkSchema: z.ZodObject<{
     id: z.ZodString;
     score: z.ZodNumber;
     content: z.ZodString;
     metadata: z.ZodRecord<z.ZodString, z.ZodUnknown>;
-    contestId: z.ZodOptional<z.ZodNumber>;
-    submissionId: z.ZodOptional<z.ZodNumber>;
-    problemIndex: z.ZodOptional<z.ZodString>;
-    problemName: z.ZodOptional<z.ZodString>;
-    problemRating: z.ZodOptional<z.ZodNumber>;
+    contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
-    verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
-    chunkType: z.ZodOptional<z.ZodString>;
-    name: z.ZodOptional<z.ZodString>;
+    verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
+    chunkType: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+    name: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     failurePatterns: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
 }, "strip", z.ZodTypeAny, {
     id: string;
@@ -162,28 +165,28 @@ export declare const RetrievedChunkSchema: z.ZodObject<{
     content: string;
     metadata: Record<string, unknown>;
     failurePatterns: string[];
-    name?: string | undefined;
-    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-    chunkType?: string | undefined;
-    contestId?: number | undefined;
-    submissionId?: number | undefined;
-    problemIndex?: string | undefined;
-    problemRating?: number | undefined;
-    problemName?: string | undefined;
+    name?: string | null | undefined;
+    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+    chunkType?: string | null | undefined;
+    contestId?: number | null | undefined;
+    submissionId?: number | null | undefined;
+    problemIndex?: string | null | undefined;
+    problemName?: string | null | undefined;
+    problemRating?: number | null | undefined;
 }, {
     id: string;
     score: number;
     content: string;
     metadata: Record<string, unknown>;
-    name?: string | undefined;
+    name?: string | null | undefined;
     tags?: string[] | undefined;
-    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-    chunkType?: string | undefined;
-    contestId?: number | undefined;
-    submissionId?: number | undefined;
-    problemIndex?: string | undefined;
-    problemRating?: number | undefined;
-    problemName?: string | undefined;
+    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+    chunkType?: string | null | undefined;
+    contestId?: number | null | undefined;
+    submissionId?: number | null | undefined;
+    problemIndex?: string | null | undefined;
+    problemName?: string | null | undefined;
+    problemRating?: number | null | undefined;
     failurePatterns?: string[] | undefined;
 }>;
 export declare const RetrieveCodeChunksOutputSchema: z.ZodObject<{
@@ -192,15 +195,15 @@ export declare const RetrieveCodeChunksOutputSchema: z.ZodObject<{
         score: z.ZodNumber;
         content: z.ZodString;
         metadata: z.ZodRecord<z.ZodString, z.ZodUnknown>;
-        contestId: z.ZodOptional<z.ZodNumber>;
-        submissionId: z.ZodOptional<z.ZodNumber>;
-        problemIndex: z.ZodOptional<z.ZodString>;
-        problemName: z.ZodOptional<z.ZodString>;
-        problemRating: z.ZodOptional<z.ZodNumber>;
+        contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
-        verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
-        chunkType: z.ZodOptional<z.ZodString>;
-        name: z.ZodOptional<z.ZodString>;
+        verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
+        chunkType: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        name: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         failurePatterns: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     }, "strip", z.ZodTypeAny, {
         id: string;
@@ -209,28 +212,28 @@ export declare const RetrieveCodeChunksOutputSchema: z.ZodObject<{
         content: string;
         metadata: Record<string, unknown>;
         failurePatterns: string[];
-        name?: string | undefined;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        chunkType?: string | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
-        problemName?: string | undefined;
+        name?: string | null | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        chunkType?: string | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }, {
         id: string;
         score: number;
         content: string;
         metadata: Record<string, unknown>;
-        name?: string | undefined;
+        name?: string | null | undefined;
         tags?: string[] | undefined;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        chunkType?: string | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
-        problemName?: string | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        chunkType?: string | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
         failurePatterns?: string[] | undefined;
     }>, "many">;
     totalFound: z.ZodNumber;
@@ -243,14 +246,14 @@ export declare const RetrieveCodeChunksOutputSchema: z.ZodObject<{
         content: string;
         metadata: Record<string, unknown>;
         failurePatterns: string[];
-        name?: string | undefined;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        chunkType?: string | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
-        problemName?: string | undefined;
+        name?: string | null | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        chunkType?: string | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[];
     totalFound: number;
     queryTimeMs: number;
@@ -260,15 +263,15 @@ export declare const RetrieveCodeChunksOutputSchema: z.ZodObject<{
         score: number;
         content: string;
         metadata: Record<string, unknown>;
-        name?: string | undefined;
+        name?: string | null | undefined;
         tags?: string[] | undefined;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        chunkType?: string | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
-        problemName?: string | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        chunkType?: string | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
         failurePatterns?: string[] | undefined;
     }[];
     totalFound: number;
@@ -278,26 +281,26 @@ export declare const PracticeProblemSchema: z.ZodObject<{
     contestId: z.ZodNumber;
     index: z.ZodString;
     name: z.ZodString;
-    rating: z.ZodOptional<z.ZodNumber>;
+    rating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
     reason: z.ZodString;
-    url: z.ZodOptional<z.ZodString>;
+    url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     index: string;
     name: string;
     tags: string[];
     contestId: number;
     reason: string;
-    rating?: number | undefined;
-    url?: string | undefined;
+    rating?: number | null | undefined;
+    url?: string | null | undefined;
 }, {
     index: string;
     name: string;
     contestId: number;
     reason: string;
     tags?: string[] | undefined;
-    rating?: number | undefined;
-    url?: string | undefined;
+    rating?: number | null | undefined;
+    url?: string | null | undefined;
 }>;
 export declare const RefactoredPatternSchema: z.ZodObject<{
     originalPattern: z.ZodString;
@@ -306,28 +309,31 @@ export declare const RefactoredPatternSchema: z.ZodObject<{
     language: z.ZodDefault<z.ZodString>;
     citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
         chunkId: z.ZodString;
-        contestId: z.ZodOptional<z.ZodNumber>;
-        submissionId: z.ZodOptional<z.ZodNumber>;
-        problemIndex: z.ZodOptional<z.ZodString>;
-        problemRating: z.ZodOptional<z.ZodNumber>;
-        verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+        contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
         quote: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     originalPattern: string;
@@ -337,11 +343,12 @@ export declare const RefactoredPatternSchema: z.ZodObject<{
     citations: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[];
 }, {
     originalPattern: string;
@@ -351,11 +358,12 @@ export declare const RefactoredPatternSchema: z.ZodObject<{
     citations?: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[] | undefined;
 }>;
 export declare const RecommendationSchema: z.ZodObject<{
@@ -366,26 +374,26 @@ export declare const RecommendationSchema: z.ZodObject<{
         contestId: z.ZodNumber;
         index: z.ZodString;
         name: z.ZodString;
-        rating: z.ZodOptional<z.ZodNumber>;
+        rating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
         reason: z.ZodString;
-        url: z.ZodOptional<z.ZodString>;
+        url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
     }, "strip", z.ZodTypeAny, {
         index: string;
         name: string;
         tags: string[];
         contestId: number;
         reason: string;
-        rating?: number | undefined;
-        url?: string | undefined;
+        rating?: number | null | undefined;
+        url?: string | null | undefined;
     }, {
         index: string;
         name: string;
         contestId: number;
         reason: string;
         tags?: string[] | undefined;
-        rating?: number | undefined;
-        url?: string | undefined;
+        rating?: number | null | undefined;
+        url?: string | null | undefined;
     }>, "many">>;
     refactoredPatterns: z.ZodDefault<z.ZodArray<z.ZodObject<{
         originalPattern: z.ZodString;
@@ -394,28 +402,31 @@ export declare const RecommendationSchema: z.ZodObject<{
         language: z.ZodDefault<z.ZodString>;
         citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
             chunkId: z.ZodString;
-            contestId: z.ZodOptional<z.ZodNumber>;
-            submissionId: z.ZodOptional<z.ZodNumber>;
-            problemIndex: z.ZodOptional<z.ZodString>;
-            problemRating: z.ZodOptional<z.ZodNumber>;
-            verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+            contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
             quote: z.ZodString;
         }, "strip", z.ZodTypeAny, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }>, "many">>;
     }, "strip", z.ZodTypeAny, {
         originalPattern: string;
@@ -425,11 +436,12 @@ export declare const RecommendationSchema: z.ZodObject<{
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
     }, {
         originalPattern: string;
@@ -439,47 +451,52 @@ export declare const RecommendationSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
     }>, "many">>;
     citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
         chunkId: z.ZodString;
-        contestId: z.ZodOptional<z.ZodNumber>;
-        submissionId: z.ZodOptional<z.ZodNumber>;
-        problemIndex: z.ZodOptional<z.ZodString>;
-        problemRating: z.ZodOptional<z.ZodNumber>;
-        verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+        contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
         quote: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }>, "many">>;
 }, "strip", z.ZodTypeAny, {
     citations: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[];
     priority: "high" | "medium" | "low";
     tag: string;
@@ -490,8 +507,8 @@ export declare const RecommendationSchema: z.ZodObject<{
         tags: string[];
         contestId: number;
         reason: string;
-        rating?: number | undefined;
-        url?: string | undefined;
+        rating?: number | null | undefined;
+        url?: string | null | undefined;
     }[];
     refactoredPatterns: {
         originalPattern: string;
@@ -501,11 +518,12 @@ export declare const RecommendationSchema: z.ZodObject<{
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
     }[];
 }, {
@@ -515,11 +533,12 @@ export declare const RecommendationSchema: z.ZodObject<{
     citations?: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[] | undefined;
     practiceProblems?: {
         index: string;
@@ -527,8 +546,8 @@ export declare const RecommendationSchema: z.ZodObject<{
         contestId: number;
         reason: string;
         tags?: string[] | undefined;
-        rating?: number | undefined;
-        url?: string | undefined;
+        rating?: number | null | undefined;
+        url?: string | null | undefined;
     }[] | undefined;
     refactoredPatterns?: {
         originalPattern: string;
@@ -538,19 +557,20 @@ export declare const RecommendationSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
     }[] | undefined;
 }>;
 export declare const DiagnosisSchema: z.ZodObject<{
     ratingTrend: z.ZodEnum<["improving", "declining", "stable", "volatile", "unknown"]>;
     volatility: z.ZodEnum<["low", "medium", "high"]>;
-    currentRating: z.ZodOptional<z.ZodNumber>;
-    maxRating: z.ZodOptional<z.ZodNumber>;
+    currentRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    maxRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     totalContests: z.ZodNumber;
     majorDrops: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
     majorGains: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
@@ -566,15 +586,15 @@ export declare const DiagnosisSchema: z.ZodObject<{
     majorGains: Record<string, unknown>[];
     weakTags: Record<string, unknown>[];
     verdictDistribution: Record<string, number>;
-    maxRating?: number | undefined;
-    currentRating?: number | undefined;
+    maxRating?: number | null | undefined;
+    currentRating?: number | null | undefined;
 }, {
     ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
     volatility: "high" | "medium" | "low";
     totalContests: number;
-    maxRating?: number | undefined;
+    maxRating?: number | null | undefined;
     failurePatterns?: Record<string, number> | undefined;
-    currentRating?: number | undefined;
+    currentRating?: number | null | undefined;
     majorDrops?: Record<string, unknown>[] | undefined;
     majorGains?: Record<string, unknown>[] | undefined;
     weakTags?: Record<string, unknown>[] | undefined;
@@ -585,8 +605,8 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
     diagnosis: z.ZodObject<{
         ratingTrend: z.ZodEnum<["improving", "declining", "stable", "volatile", "unknown"]>;
         volatility: z.ZodEnum<["low", "medium", "high"]>;
-        currentRating: z.ZodOptional<z.ZodNumber>;
-        maxRating: z.ZodOptional<z.ZodNumber>;
+        currentRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        maxRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         totalContests: z.ZodNumber;
         majorDrops: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
         majorGains: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
@@ -602,15 +622,15 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
         majorGains: Record<string, unknown>[];
         weakTags: Record<string, unknown>[];
         verdictDistribution: Record<string, number>;
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
     }, {
         ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
         volatility: "high" | "medium" | "low";
         totalContests: number;
-        maxRating?: number | undefined;
+        maxRating?: number | null | undefined;
         failurePatterns?: Record<string, number> | undefined;
-        currentRating?: number | undefined;
+        currentRating?: number | null | undefined;
         majorDrops?: Record<string, unknown>[] | undefined;
         majorGains?: Record<string, unknown>[] | undefined;
         weakTags?: Record<string, unknown>[] | undefined;
@@ -624,26 +644,26 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             contestId: z.ZodNumber;
             index: z.ZodString;
             name: z.ZodString;
-            rating: z.ZodOptional<z.ZodNumber>;
+            rating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
             reason: z.ZodString;
-            url: z.ZodOptional<z.ZodString>;
+            url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
         }, "strip", z.ZodTypeAny, {
             index: string;
             name: string;
             tags: string[];
             contestId: number;
             reason: string;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }, {
             index: string;
             name: string;
             contestId: number;
             reason: string;
             tags?: string[] | undefined;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }>, "many">>;
         refactoredPatterns: z.ZodDefault<z.ZodArray<z.ZodObject<{
             originalPattern: z.ZodString;
@@ -652,28 +672,31 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             language: z.ZodDefault<z.ZodString>;
             citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 chunkId: z.ZodString;
-                contestId: z.ZodOptional<z.ZodNumber>;
-                submissionId: z.ZodOptional<z.ZodNumber>;
-                problemIndex: z.ZodOptional<z.ZodString>;
-                problemRating: z.ZodOptional<z.ZodNumber>;
-                verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+                contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
                 quote: z.ZodString;
             }, "strip", z.ZodTypeAny, {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }, {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }>, "many">>;
         }, "strip", z.ZodTypeAny, {
             originalPattern: string;
@@ -683,11 +706,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
         }, {
             originalPattern: string;
@@ -697,47 +721,52 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
         }>, "many">>;
         citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
             chunkId: z.ZodString;
-            contestId: z.ZodOptional<z.ZodNumber>;
-            submissionId: z.ZodOptional<z.ZodNumber>;
-            problemIndex: z.ZodOptional<z.ZodString>;
-            problemRating: z.ZodOptional<z.ZodNumber>;
-            verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+            contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
             quote: z.ZodString;
         }, "strip", z.ZodTypeAny, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }>, "many">>;
     }, "strip", z.ZodTypeAny, {
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
         priority: "high" | "medium" | "low";
         tag: string;
@@ -748,8 +777,8 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             tags: string[];
             contestId: number;
             reason: string;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }[];
         refactoredPatterns: {
             originalPattern: string;
@@ -759,11 +788,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
         }[];
     }, {
@@ -773,11 +803,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
         practiceProblems?: {
             index: string;
@@ -785,8 +816,8 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             contestId: number;
             reason: string;
             tags?: string[] | undefined;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }[] | undefined;
         refactoredPatterns?: {
             originalPattern: string;
@@ -796,38 +827,42 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
         }[] | undefined;
     }>, "many">;
     citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
         chunkId: z.ZodString;
-        contestId: z.ZodOptional<z.ZodNumber>;
-        submissionId: z.ZodOptional<z.ZodNumber>;
-        problemIndex: z.ZodOptional<z.ZodString>;
-        problemRating: z.ZodOptional<z.ZodNumber>;
-        verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+        contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+        problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
         quote: z.ZodString;
     }, "strip", z.ZodTypeAny, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }, {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }>, "many">>;
     generatedAt: z.ZodString;
     modelVersion: z.ZodString;
@@ -838,11 +873,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
     citations: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[];
     diagnosis: {
         failurePatterns: Record<string, number>;
@@ -853,18 +889,19 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
         majorGains: Record<string, unknown>[];
         weakTags: Record<string, unknown>[];
         verdictDistribution: Record<string, number>;
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
     };
     recommendations: {
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
         priority: "high" | "medium" | "low";
         tag: string;
@@ -875,8 +912,8 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             tags: string[];
             contestId: number;
             reason: string;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }[];
         refactoredPatterns: {
             originalPattern: string;
@@ -886,11 +923,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
         }[];
     }[];
@@ -904,9 +942,9 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
         ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
         volatility: "high" | "medium" | "low";
         totalContests: number;
-        maxRating?: number | undefined;
+        maxRating?: number | null | undefined;
         failurePatterns?: Record<string, number> | undefined;
-        currentRating?: number | undefined;
+        currentRating?: number | null | undefined;
         majorDrops?: Record<string, unknown>[] | undefined;
         majorGains?: Record<string, unknown>[] | undefined;
         weakTags?: Record<string, unknown>[] | undefined;
@@ -919,11 +957,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
         practiceProblems?: {
             index: string;
@@ -931,8 +970,8 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             contestId: number;
             reason: string;
             tags?: string[] | undefined;
-            rating?: number | undefined;
-            url?: string | undefined;
+            rating?: number | null | undefined;
+            url?: string | null | undefined;
         }[] | undefined;
         refactoredPatterns?: {
             originalPattern: string;
@@ -942,11 +981,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
         }[] | undefined;
     }[];
@@ -956,11 +996,12 @@ export declare const ImprovementPlanSchema: z.ZodObject<{
     citations?: {
         chunkId: string;
         quote: string;
-        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-        contestId?: number | undefined;
-        submissionId?: number | undefined;
-        problemIndex?: string | undefined;
-        problemRating?: number | undefined;
+        verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+        contestId?: number | null | undefined;
+        submissionId?: number | null | undefined;
+        problemIndex?: string | null | undefined;
+        problemName?: string | null | undefined;
+        problemRating?: number | null | undefined;
     }[] | undefined;
     retrievalStats?: Record<string, unknown> | undefined;
 }>;
@@ -970,8 +1011,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
         diagnosis: z.ZodObject<{
             ratingTrend: z.ZodEnum<["improving", "declining", "stable", "volatile", "unknown"]>;
             volatility: z.ZodEnum<["low", "medium", "high"]>;
-            currentRating: z.ZodOptional<z.ZodNumber>;
-            maxRating: z.ZodOptional<z.ZodNumber>;
+            currentRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            maxRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
             totalContests: z.ZodNumber;
             majorDrops: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
             majorGains: z.ZodDefault<z.ZodArray<z.ZodRecord<z.ZodString, z.ZodUnknown>, "many">>;
@@ -987,15 +1028,15 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             majorGains: Record<string, unknown>[];
             weakTags: Record<string, unknown>[];
             verdictDistribution: Record<string, number>;
-            maxRating?: number | undefined;
-            currentRating?: number | undefined;
+            maxRating?: number | null | undefined;
+            currentRating?: number | null | undefined;
         }, {
             ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
             volatility: "high" | "medium" | "low";
             totalContests: number;
-            maxRating?: number | undefined;
+            maxRating?: number | null | undefined;
             failurePatterns?: Record<string, number> | undefined;
-            currentRating?: number | undefined;
+            currentRating?: number | null | undefined;
             majorDrops?: Record<string, unknown>[] | undefined;
             majorGains?: Record<string, unknown>[] | undefined;
             weakTags?: Record<string, unknown>[] | undefined;
@@ -1009,26 +1050,26 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 contestId: z.ZodNumber;
                 index: z.ZodString;
                 name: z.ZodString;
-                rating: z.ZodOptional<z.ZodNumber>;
+                rating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
                 tags: z.ZodDefault<z.ZodArray<z.ZodString, "many">>;
                 reason: z.ZodString;
-                url: z.ZodOptional<z.ZodString>;
+                url: z.ZodOptional<z.ZodNullable<z.ZodString>>;
             }, "strip", z.ZodTypeAny, {
                 index: string;
                 name: string;
                 tags: string[];
                 contestId: number;
                 reason: string;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }, {
                 index: string;
                 name: string;
                 contestId: number;
                 reason: string;
                 tags?: string[] | undefined;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }>, "many">>;
             refactoredPatterns: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 originalPattern: z.ZodString;
@@ -1037,28 +1078,31 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 language: z.ZodDefault<z.ZodString>;
                 citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
                     chunkId: z.ZodString;
-                    contestId: z.ZodOptional<z.ZodNumber>;
-                    submissionId: z.ZodOptional<z.ZodNumber>;
-                    problemIndex: z.ZodOptional<z.ZodString>;
-                    problemRating: z.ZodOptional<z.ZodNumber>;
-                    verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+                    contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                    problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                    verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
                     quote: z.ZodString;
                 }, "strip", z.ZodTypeAny, {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }, {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }>, "many">>;
             }, "strip", z.ZodTypeAny, {
                 originalPattern: string;
@@ -1068,11 +1112,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[];
             }, {
                 originalPattern: string;
@@ -1082,47 +1127,52 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations?: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[] | undefined;
             }>, "many">>;
             citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
                 chunkId: z.ZodString;
-                contestId: z.ZodOptional<z.ZodNumber>;
-                submissionId: z.ZodOptional<z.ZodNumber>;
-                problemIndex: z.ZodOptional<z.ZodString>;
-                problemRating: z.ZodOptional<z.ZodNumber>;
-                verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+                contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+                problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+                verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
                 quote: z.ZodString;
             }, "strip", z.ZodTypeAny, {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }, {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }>, "many">>;
         }, "strip", z.ZodTypeAny, {
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
             priority: "high" | "medium" | "low";
             tag: string;
@@ -1133,8 +1183,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 tags: string[];
                 contestId: number;
                 reason: string;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[];
             refactoredPatterns: {
                 originalPattern: string;
@@ -1144,11 +1194,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[];
             }[];
         }, {
@@ -1158,11 +1209,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
             practiceProblems?: {
                 index: string;
@@ -1170,8 +1222,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 contestId: number;
                 reason: string;
                 tags?: string[] | undefined;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[] | undefined;
             refactoredPatterns?: {
                 originalPattern: string;
@@ -1181,38 +1233,42 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations?: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[] | undefined;
             }[] | undefined;
         }>, "many">;
         citations: z.ZodDefault<z.ZodArray<z.ZodObject<{
             chunkId: z.ZodString;
-            contestId: z.ZodOptional<z.ZodNumber>;
-            submissionId: z.ZodOptional<z.ZodNumber>;
-            problemIndex: z.ZodOptional<z.ZodString>;
-            problemRating: z.ZodOptional<z.ZodNumber>;
-            verdict: z.ZodOptional<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>;
+            contestId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            submissionId: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            problemIndex: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemName: z.ZodOptional<z.ZodNullable<z.ZodString>>;
+            problemRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+            verdict: z.ZodOptional<z.ZodNullable<z.ZodEnum<["OK", "WRONG_ANSWER", "TIME_LIMIT_EXCEEDED", "MEMORY_LIMIT_EXCEEDED", "RUNTIME_ERROR", "COMPILATION_ERROR", "PRESENTATION_ERROR", "IDLENESS_LIMIT_EXCEEDED", "SECURITY_VIOLATION", "SKIPPED"]>>>;
             quote: z.ZodString;
         }, "strip", z.ZodTypeAny, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }, {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }>, "many">>;
         generatedAt: z.ZodString;
         modelVersion: z.ZodString;
@@ -1223,11 +1279,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
         diagnosis: {
             failurePatterns: Record<string, number>;
@@ -1238,18 +1295,19 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             majorGains: Record<string, unknown>[];
             weakTags: Record<string, unknown>[];
             verdictDistribution: Record<string, number>;
-            maxRating?: number | undefined;
-            currentRating?: number | undefined;
+            maxRating?: number | null | undefined;
+            currentRating?: number | null | undefined;
         };
         recommendations: {
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
             priority: "high" | "medium" | "low";
             tag: string;
@@ -1260,8 +1318,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 tags: string[];
                 contestId: number;
                 reason: string;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[];
             refactoredPatterns: {
                 originalPattern: string;
@@ -1271,11 +1329,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[];
             }[];
         }[];
@@ -1289,9 +1348,9 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
             volatility: "high" | "medium" | "low";
             totalContests: number;
-            maxRating?: number | undefined;
+            maxRating?: number | null | undefined;
             failurePatterns?: Record<string, number> | undefined;
-            currentRating?: number | undefined;
+            currentRating?: number | null | undefined;
             majorDrops?: Record<string, unknown>[] | undefined;
             majorGains?: Record<string, unknown>[] | undefined;
             weakTags?: Record<string, unknown>[] | undefined;
@@ -1304,11 +1363,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
             practiceProblems?: {
                 index: string;
@@ -1316,8 +1376,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 contestId: number;
                 reason: string;
                 tags?: string[] | undefined;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[] | undefined;
             refactoredPatterns?: {
                 originalPattern: string;
@@ -1327,11 +1387,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations?: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[] | undefined;
             }[] | undefined;
         }[];
@@ -1341,11 +1402,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
         retrievalStats?: Record<string, unknown> | undefined;
     }>;
@@ -1356,11 +1418,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
         citations: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[];
         diagnosis: {
             failurePatterns: Record<string, number>;
@@ -1371,18 +1434,19 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             majorGains: Record<string, unknown>[];
             weakTags: Record<string, unknown>[];
             verdictDistribution: Record<string, number>;
-            maxRating?: number | undefined;
-            currentRating?: number | undefined;
+            maxRating?: number | null | undefined;
+            currentRating?: number | null | undefined;
         };
         recommendations: {
             citations: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[];
             priority: "high" | "medium" | "low";
             tag: string;
@@ -1393,8 +1457,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 tags: string[];
                 contestId: number;
                 reason: string;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[];
             refactoredPatterns: {
                 originalPattern: string;
@@ -1404,11 +1468,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[];
             }[];
         }[];
@@ -1425,9 +1490,9 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             ratingTrend: "improving" | "declining" | "stable" | "volatile" | "unknown";
             volatility: "high" | "medium" | "low";
             totalContests: number;
-            maxRating?: number | undefined;
+            maxRating?: number | null | undefined;
             failurePatterns?: Record<string, number> | undefined;
-            currentRating?: number | undefined;
+            currentRating?: number | null | undefined;
             majorDrops?: Record<string, unknown>[] | undefined;
             majorGains?: Record<string, unknown>[] | undefined;
             weakTags?: Record<string, unknown>[] | undefined;
@@ -1440,11 +1505,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
             citations?: {
                 chunkId: string;
                 quote: string;
-                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                contestId?: number | undefined;
-                submissionId?: number | undefined;
-                problemIndex?: string | undefined;
-                problemRating?: number | undefined;
+                verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                contestId?: number | null | undefined;
+                submissionId?: number | null | undefined;
+                problemIndex?: string | null | undefined;
+                problemName?: string | null | undefined;
+                problemRating?: number | null | undefined;
             }[] | undefined;
             practiceProblems?: {
                 index: string;
@@ -1452,8 +1518,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 contestId: number;
                 reason: string;
                 tags?: string[] | undefined;
-                rating?: number | undefined;
-                url?: string | undefined;
+                rating?: number | null | undefined;
+                url?: string | null | undefined;
             }[] | undefined;
             refactoredPatterns?: {
                 originalPattern: string;
@@ -1463,11 +1529,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
                 citations?: {
                     chunkId: string;
                     quote: string;
-                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-                    contestId?: number | undefined;
-                    submissionId?: number | undefined;
-                    problemIndex?: string | undefined;
-                    problemRating?: number | undefined;
+                    verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+                    contestId?: number | null | undefined;
+                    submissionId?: number | null | undefined;
+                    problemIndex?: string | null | undefined;
+                    problemName?: string | null | undefined;
+                    problemRating?: number | null | undefined;
                 }[] | undefined;
             }[] | undefined;
         }[];
@@ -1477,11 +1544,12 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
         citations?: {
             chunkId: string;
             quote: string;
-            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | undefined;
-            contestId?: number | undefined;
-            submissionId?: number | undefined;
-            problemIndex?: string | undefined;
-            problemRating?: number | undefined;
+            verdict?: "OK" | "WRONG_ANSWER" | "TIME_LIMIT_EXCEEDED" | "MEMORY_LIMIT_EXCEEDED" | "RUNTIME_ERROR" | "COMPILATION_ERROR" | "PRESENTATION_ERROR" | "IDLENESS_LIMIT_EXCEEDED" | "SECURITY_VIOLATION" | "SKIPPED" | null | undefined;
+            contestId?: number | null | undefined;
+            submissionId?: number | null | undefined;
+            problemIndex?: string | null | undefined;
+            problemName?: string | null | undefined;
+            problemRating?: number | null | undefined;
         }[] | undefined;
         retrievalStats?: Record<string, unknown> | undefined;
     };
@@ -1489,8 +1557,8 @@ export declare const GenerateImprovementPlanOutputSchema: z.ZodObject<{
 }>;
 export declare const RatingAnalysisSchema: z.ZodObject<{
     handle: z.ZodString;
-    currentRating: z.ZodOptional<z.ZodNumber>;
-    maxRating: z.ZodOptional<z.ZodNumber>;
+    currentRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+    maxRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
     trend: z.ZodEnum<["improving", "declining", "stable", "volatile", "unknown"]>;
     volatility: z.ZodEnum<["low", "medium", "high"]>;
     volatilityScore: z.ZodNumber;
@@ -1513,8 +1581,8 @@ export declare const RatingAnalysisSchema: z.ZodObject<{
     ratingHistory: number[];
     contestDetails: Record<string, unknown>[];
     predictions: Record<string, unknown>;
-    maxRating?: number | undefined;
-    currentRating?: number | undefined;
+    maxRating?: number | null | undefined;
+    currentRating?: number | null | undefined;
 }, {
     handle: string;
     volatility: "high" | "medium" | "low";
@@ -1523,8 +1591,8 @@ export declare const RatingAnalysisSchema: z.ZodObject<{
     volatilityScore: number;
     ratingHistory: number[];
     contestDetails: Record<string, unknown>[];
-    maxRating?: number | undefined;
-    currentRating?: number | undefined;
+    maxRating?: number | null | undefined;
+    currentRating?: number | null | undefined;
     majorDrops?: Record<string, unknown>[] | undefined;
     majorGains?: Record<string, unknown>[] | undefined;
     weakTags?: Record<string, unknown>[] | undefined;
@@ -1533,8 +1601,8 @@ export declare const RatingAnalysisSchema: z.ZodObject<{
 export declare const AnalyzeRatingTrajectoryOutputSchema: z.ZodObject<{
     analysis: z.ZodObject<{
         handle: z.ZodString;
-        currentRating: z.ZodOptional<z.ZodNumber>;
-        maxRating: z.ZodOptional<z.ZodNumber>;
+        currentRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
+        maxRating: z.ZodOptional<z.ZodNullable<z.ZodNumber>>;
         trend: z.ZodEnum<["improving", "declining", "stable", "volatile", "unknown"]>;
         volatility: z.ZodEnum<["low", "medium", "high"]>;
         volatilityScore: z.ZodNumber;
@@ -1557,8 +1625,8 @@ export declare const AnalyzeRatingTrajectoryOutputSchema: z.ZodObject<{
         ratingHistory: number[];
         contestDetails: Record<string, unknown>[];
         predictions: Record<string, unknown>;
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
     }, {
         handle: string;
         volatility: "high" | "medium" | "low";
@@ -1567,8 +1635,8 @@ export declare const AnalyzeRatingTrajectoryOutputSchema: z.ZodObject<{
         volatilityScore: number;
         ratingHistory: number[];
         contestDetails: Record<string, unknown>[];
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
         majorDrops?: Record<string, unknown>[] | undefined;
         majorGains?: Record<string, unknown>[] | undefined;
         weakTags?: Record<string, unknown>[] | undefined;
@@ -1588,8 +1656,8 @@ export declare const AnalyzeRatingTrajectoryOutputSchema: z.ZodObject<{
         ratingHistory: number[];
         contestDetails: Record<string, unknown>[];
         predictions: Record<string, unknown>;
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
     };
     analysisTimeMs: number;
 }, {
@@ -1601,8 +1669,8 @@ export declare const AnalyzeRatingTrajectoryOutputSchema: z.ZodObject<{
         volatilityScore: number;
         ratingHistory: number[];
         contestDetails: Record<string, unknown>[];
-        maxRating?: number | undefined;
-        currentRating?: number | undefined;
+        maxRating?: number | null | undefined;
+        currentRating?: number | null | undefined;
         majorDrops?: Record<string, unknown>[] | undefined;
         majorGains?: Record<string, unknown>[] | undefined;
         weakTags?: Record<string, unknown>[] | undefined;

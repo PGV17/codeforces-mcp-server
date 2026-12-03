@@ -1,6 +1,6 @@
-{"query": "segment tree lazy propagation bug off by one", "relevant_ids": ["tourist_123456792_function_push_1"], "focus": "data structures"}
-{"query": "bitmask DP optimization meet in the middle complexity", "relevant_ids": ["tourist_123456793_function_main_1"], "focus": "dp"}
-{"query": "off by one error fix array bounds", "relevant_ids": ["tourist_123456792_function_push_1"], "focus": "bugs"}
+{"query": "segment tree lazy propagation bug off by one", "relevant_ids": ["tourist_123456792_method_push_46"], "focus": "data structures"}
+{"query": "bitmask DP optimization meet in the middle complexity", "relevant_ids": ["tourist_123456793_main_main_17"], "focus": "dp"}
+{"query": "off by one error fix array bounds", "relevant_ids": ["tourist_123456792_method_push_46"], "focus": "bugs"}
 {"query": "integer overflow long long multiplication", "relevant_ids": [], "focus": "bugs"}
 {"query": "slow IO cin cout sync_with_stdio", "relevant_ids": [], "focus": "performance"}
-{"query": "dynamic programming state transition bug", "relevant_ids": ["tourist_123456793_function_main_1"], "focus": "dp"}
+{"query": "dynamic programming state transition bug", "relevant_ids": ["tourist_123456793_main_main_17"], "focus": "dp"}

@@ -102,13 +102,13 @@ def prepare_code_for_embedding(chunk: Dict[str, Any]) -> str:
     # Add metadata context
     meta = chunk.get("metadata", {})
     if meta.get("tags"):
-        parts.append(f"tags: {", ".join(meta["tags"])}")
+        parts.append("tags: " + ", ".join(meta["tags"]))
     if meta.get("problemRating"):
-        parts.append(f"rating: {meta["problemRating"]}")
+        parts.append("rating: " + str(meta["problemRating"]))
     if meta.get("verdict"):
-        parts.append(f"verdict: {meta["verdict"]}")
+        parts.append("verdict: " + str(meta["verdict"]))
     if meta.get("failurePatterns"):
-        parts.append(f"patterns: {", ".join(meta["failurePatterns"])}")
+        parts.append("patterns: " + ", ".join(meta["failurePatterns"]))
     
     context = " | ".join(parts)
     content = chunk.get("content", "")

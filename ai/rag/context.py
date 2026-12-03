@@ -66,6 +66,7 @@ def create_citation(chunk: RetrievedChunk, max_quote_chars: int = 300) -> Citati
         contest_id=chunk.contest_id,
         submission_id=chunk.submission_id,
         problem_index=chunk.problem_index,
+        problem_name=chunk.problem_name,
         problem_rating=chunk.problem_rating,
         verdict=chunk.verdict,
         quote=quote
@@ -125,7 +126,7 @@ def format_context_for_generation(
     prompt_parts = []
     
     prompt_parts.append("You are an expert competitive programming coach.")
-    prompt_parts.append("Analyze the user"s Codeforces contest code and rating history.")
+    prompt_parts.append("Analyze the user's Codeforces contest code and rating history.")
     prompt_parts.append("Generate a structured improvement plan with specific, actionable recommendations.")
     prompt_parts.append("")
     
@@ -137,12 +138,15 @@ def format_context_for_generation(
     prompt_parts.append("")
     
     for citation in context_window.citations:
+        problem_name = citation.problem_name or "Unknown"
         prompt_parts.append(f"--- SOURCE [{citation.to_short_string()}] ---")
-        prompt_parts.append(f"Contest: {citation.contest_id}, Problem: {citation.problem_index} ({citation.problem_name or "Unknown"})")
+        prompt_parts.append(
+            f"Contest: {citation.contest_id}, Problem: {citation.problem_index} ({problem_name})"
+        )
         prompt_parts.append(f"Rating: {citation.problem_rating}, Verdict: {citation.verdict}")
         if citation.problem_rating and citation.problem_rating >= 2400:
-            prompt_parts.append("?? HIGH-RATING PROBLEM")
-        prompt_parts.append(f"Code Excerpt:")
+            prompt_parts.append("[HIGH-RATING PROBLEM]")
+        prompt_parts.append("Code Excerpt:")
         prompt_parts.append(citation.quote)
         prompt_parts.append("")
     
@@ -177,6 +181,16 @@ def extract_citations_from_response(
     inline_matches = re.findall(inline_pattern, response_text, re.IGNORECASE)
     for c_id, s_id in inline_matches:
         mentioned_ids.append(f"{c_id}:{s_id}")
+
+    # Bare citation format emitted by the model: "1890:123456792"
+    bare_pattern = r"\b(\d{2,6}):(\d{5,12})\b"
+    for c_id, s_id in re.findall(bare_pattern, response_text):
+        mentioned_ids.append(f"{c_id}:{s_id}")
+
+    # Chunk IDs (e.g. tourist_123456792_function_push_1) are also valid references.
+    for citation in available_citations:
+        if citation.chunk_id and citation.chunk_id in response_text:
+            mentioned_ids.append(citation.to_short_string())
     
     # Match to available citations
     valid_citations = []

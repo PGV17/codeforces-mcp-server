@@ -53,13 +53,16 @@ export const AnalyzeRatingTrajectoryInputSchema = z.object({
     includePrediction: z.boolean().default(true),
 });
 // --- Tool Output Schemas -------------------------------------------------------
+// FastAPI serializes Optional fields as JSON null, so optional output
+// fields must accept both undefined and null.
 export const CitationSchema = z.object({
     chunkId: z.string(),
-    contestId: z.number().int().optional(),
-    submissionId: z.number().int().optional(),
-    problemIndex: z.string().optional(),
-    problemRating: z.number().int().optional(),
-    verdict: VerdictSchema.optional(),
+    contestId: z.number().int().nullish(),
+    submissionId: z.number().int().nullish(),
+    problemIndex: z.string().nullish(),
+    problemName: z.string().nullish(),
+    problemRating: z.number().int().nullish(),
+    verdict: VerdictSchema.nullish(),
     quote: z.string(),
 });
 export const RetrievedChunkSchema = z.object({
@@ -67,15 +70,15 @@ export const RetrievedChunkSchema = z.object({
     score: z.number(),
     content: z.string(),
     metadata: z.record(z.unknown()),
-    contestId: z.number().int().optional(),
-    submissionId: z.number().int().optional(),
-    problemIndex: z.string().optional(),
-    problemName: z.string().optional(),
-    problemRating: z.number().int().optional(),
+    contestId: z.number().int().nullish(),
+    submissionId: z.number().int().nullish(),
+    problemIndex: z.string().nullish(),
+    problemName: z.string().nullish(),
+    problemRating: z.number().int().nullish(),
     tags: z.array(z.string()).default([]),
-    verdict: VerdictSchema.optional(),
-    chunkType: z.string().optional(),
-    name: z.string().optional(),
+    verdict: VerdictSchema.nullish(),
+    chunkType: z.string().nullish(),
+    name: z.string().nullish(),
     failurePatterns: z.array(z.string()).default([]),
 });
 export const RetrieveCodeChunksOutputSchema = z.object({
@@ -87,10 +90,10 @@ export const PracticeProblemSchema = z.object({
     contestId: z.number().int(),
     index: z.string(),
     name: z.string(),
-    rating: z.number().int().optional(),
+    rating: z.number().int().nullish(),
     tags: z.array(z.string()).default([]),
     reason: z.string(),
-    url: z.string().url().optional(),
+    url: z.string().url().nullish(),
 });
 export const RefactoredPatternSchema = z.object({
     originalPattern: z.string(),
@@ -110,8 +113,8 @@ export const RecommendationSchema = z.object({
 export const DiagnosisSchema = z.object({
     ratingTrend: TrendSchema,
     volatility: z.enum(["low", "medium", "high"]),
-    currentRating: z.number().int().optional(),
-    maxRating: z.number().int().optional(),
+    currentRating: z.number().int().nullish(),
+    maxRating: z.number().int().nullish(),
     totalContests: z.number().int(),
     majorDrops: z.array(z.record(z.unknown())).default([]),
     majorGains: z.array(z.record(z.unknown())).default([]),
@@ -124,7 +127,7 @@ export const ImprovementPlanSchema = z.object({
     diagnosis: DiagnosisSchema,
     recommendations: z.array(RecommendationSchema),
     citations: z.array(CitationSchema).default([]),
-    generatedAt: z.string().datetime(),
+    generatedAt: z.string().datetime({ offset: true }),
     modelVersion: z.string(),
     totalChunksAnalyzed: z.number().int(),
     retrievalStats: z.record(z.unknown()).default({}),
@@ -135,8 +138,8 @@ export const GenerateImprovementPlanOutputSchema = z.object({
 });
 export const RatingAnalysisSchema = z.object({
     handle: HandleSchema,
-    currentRating: z.number().int().optional(),
-    maxRating: z.number().int().optional(),
+    currentRating: z.number().int().nullish(),
+    maxRating: z.number().int().nullish(),
     trend: TrendSchema,
     volatility: z.enum(["low", "medium", "high"]),
     volatilityScore: z.number(),

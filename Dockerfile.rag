@@ -1,5 +1,5 @@
 # -----------------------------------------------------------------------------
-# RAG API Service — Dockerfile
+# RAG API Service - Dockerfile
 # Python 3.11 + FastAPI + SentenceTransformers + ChromaDB client
 # -----------------------------------------------------------------------------
 
@@ -10,35 +10,35 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         curl \
         git \
+        libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # -- 2. Python environment -----------------------------------------------------
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HF_HOME=/models \
+    SENTENCE_TRANSFORMERS_HOME=/models
 
 WORKDIR /app
 
 # -- 3. Install Python dependencies --------------------------------------------
-COPY requirements.txt ./
+COPY requirements-core.txt requirements-rag.txt ./
 RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+    && pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0" \
+    && pip install -r requirements-rag.txt
 
 # -- 4. Pre-download embedding models (cached in image) ------------------------
-# This avoids download at container startup
-RUN python -c "
-from sentence_transformers import SentenceTransformer, CrossEncoder
-import os
-os.makedirs('/models', exist_ok=True)
-print('Downloading embedding model...')
-SentenceTransformer('microsoft/codebert-base', cache_folder='/models')
-print('Downloading reranker model...')
-CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', cache_folder='/models')
-print('Models cached successfully.')
-"
-
-ENV SENTENCE_TRANSFORMERS_HOME=/models
+# Avoids a cold model download on container startup.
+RUN python -c "import os; \
+from sentence_transformers import SentenceTransformer, CrossEncoder; \
+os.makedirs('/models', exist_ok=True); \
+print('Downloading embedding model...'); \
+SentenceTransformer('microsoft/codebert-base', cache_folder='/models'); \
+print('Downloading reranker model...'); \
+CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', cache_folder='/models'); \
+print('Models cached successfully.')"
 
 # -- 5. Copy application code --------------------------------------------------
 COPY ai/ ./ai/
@@ -51,7 +51,7 @@ RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app /models
 USER appuser
 
 # -- 7. Health check -----------------------------------------------------------
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
     CMD curl -f http://localhost:8001/health || exit 1
 
 # -- 8. Start server -----------------------------------------------------------

@@ -1,0 +1,5 @@
+# MCP server image dependencies.
+# The Node service only shells out to ai/predict.py, which needs NumPy and
+# optionally TensorFlow (it falls back to linear extrapolation without TF).
+numpy>=1.26.0,<3
+tensorflow-cpu>=2.15.0

@@ -28,13 +28,12 @@ os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
 import numpy as np
 
-# Lazy-import TensorFlow so we can surface a clear error if it's absent
+# TensorFlow is optional: fall back to linear extrapolation when unavailable.
 try:
     import tensorflow as tf
     tf.get_logger().setLevel("ERROR")
 except ImportError:
-    print(json.dumps({"error": "TensorFlow is not installed. Run: pip install tensorflow"}))
-    sys.exit(1)
+    tf = None
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -89,7 +88,20 @@ def predict(ratings_raw: list[float]) -> dict:
             "predicted_rating": int(ratings[-1]) if n == 1 else 0,
             "trend": "unknown",
             "confidence": "low",
-            "note": "Not enough data (need ≥ 2 contests).",
+            "note": "Not enough data (need >= 2 contests).",
+        }
+
+    # No TensorFlow available -> linear extrapolation fallback
+    if tf is None:
+        x_idx = np.arange(n, dtype=np.float32)
+        coeffs = np.polyfit(x_idx, ratings, 1)
+        predicted = max(0, min(4000, int(round(float(np.polyval(coeffs, n))))))
+        return {
+            "predicted_rating": predicted,
+            "trend": trend_label(list(ratings)),
+            "confidence": confidence_label(n),
+            "model": "linear_fallback",
+            "note": "TensorFlow is not installed; used linear extrapolation.",
         }
 
     # Choose window size adaptively
@@ -155,6 +167,10 @@ def predict(ratings_raw: list[float]) -> dict:
         "model": "keras_dense",
         "training_samples": int(len(X_norm)),
     }
+
+
+# Backwards-compatible alias used by the RAG layer.
+predict_rating = predict
 
 
 # ── Entry-point ────────────────────────────────────────────────────────────────

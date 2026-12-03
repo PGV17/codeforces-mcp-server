@@ -121,7 +121,7 @@ def detect_language(file_path: str, content: str) -> str:
 # Node types that define chunk boundaries (per language)
 CHUNK_NODE_TYPES = {
     "cpp": {
-        ChunkType.FUNCTION: ["function_definition", "function_declarator"],
+        ChunkType.FUNCTION: ["function_definition"],
         ChunkType.CLASS: ["class_specifier", "struct_specifier"],
         ChunkType.METHOD: ["function_definition"],  # Inside class
         ChunkType.BLOCK: ["compound_statement"],
@@ -155,12 +155,32 @@ def extract_node_name(node: Node, language: str, source: bytes) -> Optional[str]
     """Extract identifier name from a node."""
     # Language-specific name extraction
     if language == "cpp":
-        # Look for declarator -> identifier
+        def decode(n: Node) -> str:
+            return source[n.start_byte:n.end_byte].decode("utf-8", errors="ignore")
+
+        def find_identifier(n: Node) -> Optional[str]:
+            if n.type in (
+                "identifier", "field_identifier", "type_identifier",
+                "destructor_name", "operator_name",
+            ):
+                return decode(n)
+            for child in n.children:
+                found = find_identifier(child)
+                if found:
+                    return found
+            return None
+
+        # Prefer the declarator so "Node merge(...)" yields "merge", not "Node".
         for child in node.children:
-            if child.type in ("function_declarator", "field_declarator", "identifier"):
-                return source[child.start_byte:child.end_byte].decode("utf-8", errors="ignore")
-            if child.type == "type_identifier":
-                return source[child.start_byte:child.end_byte].decode("utf-8", errors="ignore")
+            if child.type in (
+                "function_declarator", "pointer_declarator",
+                "reference_declarator", "field_declarator",
+            ):
+                return find_identifier(child)
+
+        for child in node.children:
+            if child.type in ("identifier", "type_identifier"):
+                return decode(child)
     elif language == "python":
         for child in node.children:
             if child.type == "identifier":
@@ -184,6 +204,15 @@ def should_chunk_node(node: Node, language: str) -> bool:
     
     for chunk_type, types in node_types.items():
         if node.type in types:
+            return True
+    return False
+
+
+def should_skip_chunk(node: Node, language: str) -> bool:
+    """Skip redundant nodes (e.g. a function's outer body block)."""
+    if language in ("cpp", "c") and node.type == "compound_statement":
+        parent = node.parent
+        if parent is not None and parent.type == "function_definition":
             return True
     return False
 
@@ -252,7 +281,7 @@ def chunk_code(
             return
         
         # Check if this node should be a chunk
-        if should_chunk_node(node, language):
+        if should_chunk_node(node, language) and not should_skip_chunk(node, language):
             chunk_type = get_chunk_type(node, language, source_bytes)
             name = extract_node_name(node, language, source_bytes)
             
@@ -332,8 +361,14 @@ def post_process_chunks(chunks: List[CodeChunk], source_bytes: bytes) -> List[Co
 
 
 def should_merge(a: CodeChunk, b: CodeChunk) -> bool:
-    """Check if two adjacent chunks should be merged."""
+    """Check if two adjacent chunks should be merged.
+
+    Structural chunks (functions, classes, methods) are never merged: keeping
+    one chunk per function is what makes retrieval structure-aware.
+    """
     if a.chunk_type != b.chunk_type:
+        return False
+    if a.chunk_type not in (ChunkType.BLOCK, ChunkType.TOP_LEVEL):
         return False
     if a.parent_name != b.parent_name:
         return False

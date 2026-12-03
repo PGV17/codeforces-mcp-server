@@ -99,7 +99,7 @@ def load_fixture(handle: str, fixture_type: str) -> List[Dict[str, Any]]:
         return []
     
     data = []
-    with open(fixture_path, "r") as f:
+    with open(fixture_path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -112,13 +112,13 @@ def load_source_code(handle: str, submission_id: int) -> Optional[str]:
     """Load source code from fixture file."""
     fixture_path = FIXTURES_DIR / f"{handle}_submission_{submission_id}.cpp"
     if fixture_path.exists():
-        return fixture_path.read_text()
+        return fixture_path.read_text(encoding="utf-8")
     
     # Try other extensions
     for ext in [".py", ".java", ".cs", ".js", ".ts", ".go", ".rs"]:
         fixture_path = FIXTURES_DIR / f"{handle}_submission_{submission_id}{ext}"
         if fixture_path.exists():
-            return fixture_path.read_text()
+            return fixture_path.read_text(encoding="utf-8")
     
     return None
 

@@ -27,6 +27,76 @@ BM25_INDEX_DIR = Path(os.getenv("BM25_INDEX_DIR", "./bm25_index"))
 CHUNK_COLLECTION_META = {"hnsw:space": "cosine"}
 
 
+def tag_metadata_key(tag: str) -> str:
+    """Stable boolean metadata key for a problem tag."""
+    slug = re.sub(r"[^a-z0-9]+", "_", str(tag).lower()).strip("_")
+    return f"tag_{slug}" if slug else "tag_unknown"
+
+
+def _filter_value(filters: Dict[str, Any], *keys: str) -> Any:
+    """Read a filter by either snake_case or camelCase name."""
+    for key in keys:
+        if key in filters and filters[key] is not None:
+            return filters[key]
+    return None
+
+
+def build_where_clause(handle: str, filters: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Build a ChromaDB where clause.
+
+    Chroma 1.x requires exactly one top-level operator when more than one
+    condition is supplied, so multiple conditions are wrapped in ``$and``.
+    Tags are matched through per-tag boolean metadata (``tag_dp``, ...).
+    """
+    conditions: List[Dict[str, Any]] = [{"handle": handle}]
+    if not filters:
+        return conditions[0]
+
+    tags = _filter_value(filters, "tags")
+    if tags:
+        tag_list = tags if isinstance(tags, list) else [tags]
+        tag_conditions = [
+            {tag_metadata_key(tag): True}
+            for tag in tag_list
+            if str(tag).strip()
+        ]
+        if len(tag_conditions) == 1:
+            conditions.append(tag_conditions[0])
+        elif tag_conditions:
+            # A chunk matches if it has any of the requested tags.
+            conditions.append({"$or": tag_conditions})
+
+    min_rating = _filter_value(filters, "min_rating", "minRating")
+    max_rating = _filter_value(filters, "max_rating", "maxRating")
+    rating_condition: Dict[str, Any] = {}
+    if min_rating is not None:
+        rating_condition["$gte"] = min_rating
+    if max_rating is not None:
+        rating_condition["$lte"] = max_rating
+    if rating_condition:
+        conditions.append({"problemRating": rating_condition})
+
+    verdict = _filter_value(filters, "verdict")
+    if verdict:
+        conditions.append({"verdict": verdict})
+
+    chunk_type = _filter_value(filters, "chunk_type", "chunkType")
+    if chunk_type:
+        conditions.append({"chunk_type": chunk_type})
+
+    date_from = _filter_value(filters, "date_from", "dateFrom")
+    date_to = _filter_value(filters, "date_to", "dateTo")
+    date_condition: Dict[str, Any] = {}
+    if date_from is not None:
+        date_condition["$gte"] = date_from
+    if date_to is not None:
+        date_condition["$lte"] = date_to
+    if date_condition:
+        conditions.append({"ratingUpdateTimeSeconds": date_condition})
+
+    return conditions[0] if len(conditions) == 1 else {"$and": conditions}
+
+
 # --- Tokenization for BM25 -----------------------------------------------------
 
 def re_tokenize(text: str) -> List[str]:
@@ -92,7 +162,15 @@ class BM25Index:
         
         for chunk in chunks:
             # Tokenize: split on non-alphanumeric, lowercase
-            text = chunk.get("content", "") + " " + chunk.get("name", "") + " " + " ".join(chunk.get("tags", []))
+            meta = chunk.get("metadata") or {}
+            tags = meta.get("tags") or []
+            patterns = meta.get("failurePatterns") or []
+            text = " ".join([
+                chunk.get("content", ""),
+                chunk.get("name") or "",
+                " ".join(str(t) for t in tags),
+                " ".join(str(p) for p in patterns),
+            ])
             tokens = [t.lower() for t in re_tokenize(text)]
             corpus.append(tokens)
             chunk_ids.append(chunk.get("id", ""))
@@ -111,11 +189,16 @@ class BM25Index:
 # --- Indexing Pipeline ---------------------------------------------------------
 
 def generate_chunk_id(chunk: Dict[str, Any], handle: str) -> str:
-    """Generate unique ID for a chunk."""
-    sub_id = chunk.get("metadata", {}).get("submissionId", "unknown")
-    chunk_type = chunk.get("chunk_type", "unknown")
-    name = chunk.get("name", "unnamed").replace(".", "_").replace(":", "_")
-    return f"{handle}_{sub_id}_{chunk_type}_{name}"
+    """Generate a stable, unique ID for a chunk."""
+    metadata = chunk.get("metadata") or {}
+    sub_id = metadata.get("submissionId") or "unknown"
+    chunk_type = chunk.get("chunk_type") or "unknown"
+    name = str(chunk.get("name") or "unnamed")
+    for char in ".: ()<>[]":
+        name = name.replace(char, "_")
+    name = name.strip("_") or "unnamed"
+    start_line = chunk.get("start_line", 0) or 0
+    return f"{handle}_{sub_id}_{chunk_type}_{name}_{start_line}"
 
 
 def prepare_chroma_documents(chunks: List[Dict[str, Any]], handle: str) -> Tuple[List[str], List[List[float]], List[Dict[str, Any]], List[str]]:
@@ -144,15 +227,26 @@ def prepare_chroma_documents(chunks: List[Dict[str, Any]], handle: str) -> Tuple
             "failure_patterns": ",".join(chunk.get("metadata", {}).get("failurePatterns", [])),
         })
         
-        # Flatten metadata values to strings
+        # Chroma metadata must be flat; keep numbers numeric so range filters work.
         flat_meta = {}
         for k, v in meta.items():
-            if isinstance(v, (list, tuple)):
+            if isinstance(v, bool):
+                flat_meta[k] = v
+            elif isinstance(v, (int, float)):
+                flat_meta[k] = v
+            elif isinstance(v, (list, tuple)):
                 flat_meta[k] = ",".join(str(x) for x in v)
             elif v is None:
-                flat_meta[k] = ""
+                continue
             else:
                 flat_meta[k] = str(v)
+
+        # Per-tag boolean flags allow exact tag filtering in Chroma.
+        tags_for_filter = meta.get("tags", [])
+        if isinstance(tags_for_filter, str):
+            tags_for_filter = [t.strip() for t in tags_for_filter.split(",") if t.strip()]
+        for tag in tags_for_filter:
+            flat_meta[tag_metadata_key(tag)] = True
         
         documents.append(doc_text)
         embeddings.append(chunk.get("embedding", []))
@@ -184,7 +278,8 @@ def upsert_chunks_to_chroma(
         print("[index] No valid chunks with embeddings")
         return 0
     
-    documents, embeddings, metadatas, ids = zip(*valid)
+    # ``zip`` returns tuples; Chroma 1.x requires lists here.
+    documents, embeddings, metadatas, ids = (list(column) for column in zip(*valid))
     
     # Upsert in batches
     batch_size = 100
@@ -293,21 +388,7 @@ def hybrid_search(
     collection = get_or_create_collection(client)
     
     # Build ChromaDB where clause from filters
-    where_clause = {"handle": handle}
-    if filters:
-        if filters.get("tags"):
-            where_clause["tags"] = {"$in": filters["tags"]}
-        if filters.get("min_rating"):
-            where_clause["problemRating"] = {"$gte": filters["min_rating"]}
-        if filters.get("max_rating"):
-            if "problemRating" in where_clause:
-                where_clause["problemRating"]["$lte"] = filters["max_rating"]
-            else:
-                where_clause["problemRating"] = {"$lte": filters["max_rating"]}
-        if filters.get("verdict"):
-            where_clause["verdict"] = filters["verdict"]
-        if filters.get("chunk_type"):
-            where_clause["chunk_type"] = filters["chunk_type"]
+    where_clause = build_where_clause(handle, filters)
     
     # Vector search
     query_embedding = embed_query(query)
@@ -379,7 +460,7 @@ def delete_user_data(handle: str, client: Optional[chromadb.HttpClient] = None) 
     
     if results["ids"]:
         collection.delete(ids=results["ids"])
-        print(f"[index] Deleted {len(results["ids"])} chunks for {handle}")
+        print(f"[index] Deleted {len(results['ids'])} chunks for {handle}")
     
     # Delete BM25 index
     index_dir = BM25_INDEX_DIR / handle

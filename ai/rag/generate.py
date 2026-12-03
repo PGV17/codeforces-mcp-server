@@ -7,6 +7,7 @@ Grounded generation with schema validation for improvement plans.
 import os
 import json
 import time
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 
@@ -58,9 +59,9 @@ def mock_llm_generate(prompt: str) -> str:
     return json.dumps({
         "handle": handle,
         "diagnosis": {
-            "ratingTrend": "improving",
+            "ratingTrend": "declining",
             "volatility": "low",
-            "currentRating": 3821,
+            "currentRating": 3615,
             "maxRating": 3842,
             "totalContests": 10,
             "majorDrops": [],
@@ -74,9 +75,8 @@ def mock_llm_generate(prompt: str) -> str:
                 "complexity_mismatch": 1
             },
             "verdictDistribution": {
-                "OK": 8,
-                "WRONG_ANSWER": 2,
-                "TIME_LIMIT_EXCEEDED": 1
+                "WRONG_ANSWER": 14,
+                "TIME_LIMIT_EXCEEDED": 2
             }
         },
         "recommendations": [
@@ -108,10 +108,32 @@ def mock_llm_generate(prompt: str) -> str:
                         "fixedPattern": "void push(int v) { apply_max(v<<1, tree[v].lazy); apply_max(v<<1|1, tree[v].lazy); tree[v].lazy = 0; }",
                         "explanation": "Missing right child update and lazy reset in push function",
                         "language": "cpp",
-                        "citations": ["1890:123456792"]
+                        "citations": [
+                            {
+                                "chunk_id": "tourist_123456792_method_push_46",
+                                "contest_id": 1890,
+                                "submission_id": 123456792,
+                                "problem_index": "D",
+                                "problem_name": "Segment Tree Beats",
+                                "problem_rating": 2400,
+                                "verdict": "WRONG_ANSWER",
+                                "quote": "void push(int v) { apply_max(v<<1, tree[v].lazy); }"
+                            }
+                        ]
                     }
                 ],
-                "citations": ["1890:123456792"]
+                "citations": [
+                    {
+                        "chunk_id": "tourist_123456792_method_push_46",
+                        "contest_id": 1890,
+                        "submission_id": 123456792,
+                        "problem_index": "D",
+                        "problem_name": "Segment Tree Beats",
+                        "problem_rating": 2400,
+                        "verdict": "WRONG_ANSWER",
+                        "quote": "void push(int v) { apply_max(v<<1, tree[v].lazy); }"
+                    }
+                ]
             },
             {
                 "priority": "medium",
@@ -133,10 +155,32 @@ def mock_llm_generate(prompt: str) -> str:
                         "fixedPattern": "// Meet-in-the-middle: split nodes into two halves, compute partial paths, combine",
                         "explanation": "Use meet-in-the-middle to reduce O(n * 2^n) to O(n * 2^(n/2))",
                         "language": "cpp",
-                        "citations": ["1880:123456793"]
+                        "citations": [
+                            {
+                                "chunk_id": "tourist_123456793_main_main_17",
+                                "contest_id": 1880,
+                                "submission_id": 123456793,
+                                "problem_index": "E",
+                                "problem_name": "Complex DP",
+                                "problem_rating": 2800,
+                                "verdict": "TIME_LIMIT_EXCEEDED",
+                                "quote": "dp[mask|1<<v][v] = min(dp[mask|1<<v][v], dp[mask][u] + w);"
+                            }
+                        ]
                     }
                 ],
-                "citations": ["1880:123456793"]
+                "citations": [
+                    {
+                        "chunk_id": "tourist_123456793_main_main_17",
+                        "contest_id": 1880,
+                        "submission_id": 123456793,
+                        "problem_index": "E",
+                        "problem_name": "Complex DP",
+                        "problem_rating": 2800,
+                        "verdict": "TIME_LIMIT_EXCEEDED",
+                        "quote": "dp[mask|1<<v][v] = min(dp[mask|1<<v][v], dp[mask][u] + w);"
+                    }
+                ]
             }
         ],
         "generatedAt": "2024-01-15T10:00:00Z",
@@ -252,6 +296,10 @@ def generate_improvement_plan(
     
     # 5. Validate with Pydantic
     plan = ImprovementPlan(**plan_data)
+
+    # Metadata must describe the real request, not the mock template.
+    plan.generated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    plan.total_chunks_analyzed = len(chunks)
     
     # 6. Verify citations
     available_citations = [create_citation(c) for c in chunks]
@@ -266,8 +314,33 @@ def generate_improvement_plan(
         available_citations
     )
     
+    # The mock provider uses fixed example citations. When a narrow focus or
+    # small top_k excludes those chunks, fall back to retrieved citations so
+    # the demo plan stays grounded instead of silently losing all citations.
+    if LLM_PROVIDER == "mock" and available_citations:
+        for rec in plan.recommendations:
+            if not rec.citations:
+                rec.citations = [available_citations[0]]
+            for pattern in rec.refactored_patterns:
+                if not pattern.citations:
+                    pattern.citations = [available_citations[0]]
+
+    # Aggregate recommendation citations into the plan-level citation list.
+    seen_citations = set()
+    aggregated = []
+    all_citations = list(plan.citations)
+    for rec in plan.recommendations:
+        all_citations.extend(rec.citations)
+        for pattern in rec.refactored_patterns:
+            all_citations.extend(pattern.citations)
+    for citation in all_citations:
+        if citation.chunk_id not in seen_citations:
+            seen_citations.add(citation.chunk_id)
+            aggregated.append(citation)
+    plan.citations = aggregated
+
     # 7. Add metadata
-    plan.retrievalStats = {
+    plan.retrieval_stats = {
         "chunksRetrieved": len(chunks),
         "chunksUsed": len(available_citations),
         "generationTimeMs": (time.perf_counter() - start_time) * 1000,

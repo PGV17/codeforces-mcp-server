@@ -71,14 +71,17 @@ class RetrievedChunk(BaseModel):
 
 class Citation(BaseModel):
     """Citation referencing a specific chunk."""
-    chunk_id: str
-    contest_id: Optional[int] = None
-    submission_id: Optional[int] = None
-    problem_index: Optional[str] = None
-    problem_rating: Optional[int] = None
+    chunk_id: str = Field(alias="chunkId")
+    contest_id: Optional[int] = Field(None, alias="contestId")
+    submission_id: Optional[int] = Field(None, alias="submissionId")
+    problem_index: Optional[str] = Field(None, alias="problemIndex")
+    problem_name: Optional[str] = Field(None, alias="problemName")
+    problem_rating: Optional[int] = Field(None, alias="problemRating")
     verdict: Optional[str] = None
     quote: str  # Relevant excerpt
-    
+
+    model_config = {"populate_by_name": True}
+
     def to_short_string(self) -> str:
         """Short citation format: contestId:submissionId"""
         parts = []
@@ -113,18 +116,20 @@ class PracticeProblem(BaseModel):
 
 class RefactoredPattern(BaseModel):
     """Refactored code pattern fixing an issue."""
-    original_pattern: str
-    fixed_pattern: str
+    original_pattern: str = Field(alias="originalPattern")
+    fixed_pattern: str = Field(alias="fixedPattern")
     explanation: str
     language: str = "cpp"
     citations: List[Citation] = Field(default_factory=list)
+
+    model_config = {"populate_by_name": True}
 
 
 class Recommendation(BaseModel):
     """Single improvement recommendation."""
     priority: PriorityLevel
     tag: str
-    issue_summary: str
+    issue_summary: str = Field(alias="issueSummary")
     practice_problems: List[PracticeProblem] = Field(default_factory=list, alias="practiceProblems")
     refactored_patterns: List[RefactoredPattern] = Field(default_factory=list, alias="refactoredPatterns")
     citations: List[Citation] = Field(default_factory=list)
@@ -247,6 +252,7 @@ class RetrievalEvalResult(BaseModel):
     recall_at_k: Dict[int, float] = Field(alias="recallAtK")
     ndcg_at_k: Dict[int, float] = Field(alias="ndcgAtK")
     precision_at_k: Dict[int, float] = Field(alias="precisionAtK")
+    mrr: float = 0.0
     
     model_config = {"populate_by_name": True}
 

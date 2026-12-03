@@ -74,6 +74,8 @@ async def ingest_handle(
             "language": submission.get("programmingLanguage"),
             "timeConsumedMillis": submission.get("timeConsumedMillis"),
             "memoryConsumedBytes": submission.get("memoryConsumedBytes"),
+            # Submission time, used by date filters (ratingUpdateTimeSeconds).
+            "ratingUpdateTimeSeconds": submission.get("creationTimeSeconds"),
         }
         
         # Chunk the submission

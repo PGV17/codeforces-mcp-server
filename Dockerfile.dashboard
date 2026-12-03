@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
-# Streamlit Dashboard — Dockerfile
-# Python 3.11 + Streamlit + Plotly
+# Streamlit Dashboard - Dockerfile
+# Python 3.11 + Streamlit + Plotly + shared RAG/inference code
 # -----------------------------------------------------------------------------
 
 FROM python:3.11-slim-bookworm
@@ -8,22 +8,36 @@ FROM python:3.11-slim-bookworm
 # -- 1. System dependencies ----------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
+        libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 # -- 2. Python environment -----------------------------------------------------
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONPATH=/app \
+    HF_HOME=/models \
+    SENTENCE_TRANSFORMERS_HOME=/models
 
 WORKDIR /app
 
 # -- 3. Install Python dependencies --------------------------------------------
-COPY requirements.txt ./
+COPY requirements-core.txt requirements-dashboard.txt ./
 RUN pip install --upgrade pip \
-    && pip install -r requirements.txt
+    && pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.1.0" \
+    && pip install -r requirements-dashboard.txt
+
+# Pre-download the embedding model used by the dashboard's retrieval calls.
+RUN python -c "import os; \
+from sentence_transformers import SentenceTransformer; \
+os.makedirs('/models', exist_ok=True); \
+SentenceTransformer('microsoft/codebert-base', cache_folder='/models'); \
+print('Embedding model cached successfully.')"
 
 # -- 4. Copy application code --------------------------------------------------
+# The dashboard imports ai.* modules directly, so both trees are required.
+COPY ai/ ./ai/
 COPY dashboard/ ./dashboard/
 
 # -- 5. Runtime configuration --------------------------------------------------
@@ -34,7 +48,7 @@ RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
 USER appuser
 
 # -- 6. Health check -----------------------------------------------------------
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
     CMD curl -f http://localhost:8501/_stcore/health || exit 1
 
 # -- 7. Start Streamlit --------------------------------------------------------

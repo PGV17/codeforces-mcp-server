@@ -35,7 +35,7 @@ FIXTURES_DIR = Path(__file__).parent.parent / "ai" / "fixtures"
 
 st.set_page_config(
     page_title="Codeforces RAG Dashboard",
-    page_icon="??",
+    page_icon=":material/insights:",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -142,7 +142,7 @@ def render_pattern_badges(patterns: List[str]):
 # --- Sidebar -------------------------------------------------------------------
 
 with st.sidebar:
-    st.title("?? Codeforces RAG")
+    st.title("Codeforces RAG")
     st.markdown("---")
     
     # Handle input
@@ -162,7 +162,7 @@ with st.sidebar:
     mode_value = "fixture" if mode.startswith("fixture") else "live"
     
     # Load button
-    if st.button("?? Load Data", type="primary", use_container_width=True):
+    if st.button("Load Data", type="primary", use_container_width=True):
         if handle:
             st.session_state.handle = handle
             st.session_state.mode = mode_value
@@ -183,7 +183,7 @@ with st.sidebar:
         st.metric("Contests", len(ratings))
         
         if len(ratings) >= 2:
-            trend = "?? Improving" if ratings[-1] > ratings[0] else "?? Declining" if ratings[-1] < ratings[0] else "?? Stable"
+            trend = "Improving" if ratings[-1] > ratings[0] else "Declining" if ratings[-1] < ratings[0] else "Stable"
             st.metric("Trend", trend)
     
     st.markdown("---")
@@ -193,15 +193,15 @@ with st.sidebar:
 # --- Main Tabs -----------------------------------------------------------------
 
 if not st.session_state.handle:
-    st.info("?? Enter a Codeforces handle in the sidebar and click **Load Data** to begin")
+    st.info("Enter a Codeforces handle in the sidebar and click **Load Data** to begin")
     
     # Show demo preview
-    st.markdown("### ?? What this dashboard shows")
+    st.markdown("### What this dashboard shows")
     col1, col2, col3 = st.columns(3)
     
     with col1:
         st.markdown("""
-        **?? Rating Trajectory**
+        **Rating Trajectory**
         - Interactive rating chart with deltas
         - Volatility and trend analysis
         - Major drops/gains highlighted
@@ -210,7 +210,7 @@ if not st.session_state.handle:
     
     with col2:
         st.markdown("""
-        **?? Weakness Analysis**
+        **Weakness Analysis**
         - Tag performance heatmap
         - Verdict distribution
         - Failure pattern detection
@@ -219,7 +219,7 @@ if not st.session_state.handle:
     
     with col3:
         st.markdown("""
-        **?? RAG Improvement Plan**
+        **RAG Improvement Plan**
         - Hybrid retrieval (BM25 + CodeBERT)
         - Cross-encoder reranking
         - Schema-validated JSON output
@@ -227,7 +227,7 @@ if not st.session_state.handle:
         """)
     
     st.markdown("---")
-    st.markdown("### ?? Try with fixture data")
+    st.markdown("### Try with fixture data")
     st.code("tourist  # Grandmaster, 3800+ rating")
     st.code("jiangly  # Legendary Grandmaster")
     st.code("Benq     # Top US competitor")
@@ -235,10 +235,10 @@ if not st.session_state.handle:
 else:
     # Create tabs
     tab1, tab2, tab3, tab4 = st.tabs([
-        "?? Rating Trajectory",
-        "?? Weakness Analysis", 
-        "?? RAG Improvement Plan",
-        "?? Evaluation & Stats"
+        "Rating Trajectory",
+        "Weakness Analysis",
+        "RAG Improvement Plan",
+        "Evaluation & Stats"
     ])
     
     # --- Tab 1: Rating Trajectory ----------------------------------------------
@@ -347,7 +347,7 @@ else:
             # Major drops/gains
             major_changes = df[abs(df["delta"]) >= 50].copy()
             if not major_changes.empty:
-                st.subheader("Major Rating Changes (|?| = 50)")
+                st.subheader("Major Rating Changes (absolute change >= 50)")
                 major_changes["delta"] = major_changes["delta"].apply(lambda x: f"{x:+d}")
                 st.dataframe(
                     major_changes[["date", "contest", "rating", "delta", "rank"]],
@@ -484,7 +484,7 @@ else:
         with col2:
             top_k = st.number_input("Top-K Chunks", min_value=5, max_value=50, value=20)
         
-        if st.button("?? Generate Improvement Plan", type="primary", use_container_width=True):
+        if st.button("Generate Improvement Plan", type="primary", use_container_width=True):
             if st.session_state.handle:
                 with st.spinner("Retrieving relevant code chunks..."):
                     response = retrieve_chunks(
@@ -512,7 +512,7 @@ else:
             plan = st.session_state.improvement_plan
             
             # Diagnosis summary
-            st.subheader("?? Diagnosis")
+            st.subheader("Diagnosis")
             diag = plan.diagnosis
             
             col1, col2, col3, col4 = st.columns(4)
@@ -541,7 +541,7 @@ else:
                 st.markdown(pattern_html, unsafe_allow_html=True)
             
             # Recommendations
-            st.subheader("?? Recommendations")
+            st.subheader("Recommendations")
             
             for i, rec in enumerate(plan.recommendations):
                 with st.expander(f"{rec.priority.value.upper()} - {rec.tag}", expanded=i==0):
@@ -562,13 +562,13 @@ else:
                         st.markdown("**Refactored Patterns:**")
                         for rp in rec.refactored_patterns:
                             st.code(rp.original_pattern, language="cpp")
-                            st.markdown("?")
+                            st.markdown("**Fixed version:**")
                             st.code(rp.fixed_pattern, language="cpp")
                             st.caption(rp.explanation)
         
         # Retrieved chunks
         if st.session_state.retrieved_chunks:
-            with st.expander("?? Retrieved Chunks (Debug)", expanded=False):
+            with st.expander("Retrieved Chunks (Debug)", expanded=False):
                 for i, chunk in enumerate(st.session_state.retrieved_chunks):
                     st.markdown(f"**Chunk {i+1}** (Score: {chunk.score:.4f})")
                     st.markdown(f"Contest: {chunk.contest_id} | Problem: {chunk.problem_index} ({chunk.problem_name}) | Rating: {chunk.problem_rating} | Verdict: {chunk.verdict}")
@@ -585,7 +585,7 @@ else:
         col1, col2 = st.columns(2)
         
         with col1:
-            if st.button("?? Run Full Evaluation", use_container_width=True):
+            if st.button("Run Full Evaluation", use_container_width=True):
                 with st.spinner("Running evaluation suite..."):
                     report = run_full_evaluation(st.session_state.handle)
                     st.session_state.eval_report = report
@@ -593,7 +593,7 @@ else:
                 st.rerun()
         
         with col2:
-            if st.button("?? Show System Stats", use_container_width=True):
+            if st.button("Show System Stats", use_container_width=True):
                 with st.spinner("Fetching stats..."):
                     # This would call the /stats endpoint
                     st.info("Stats endpoint not yet connected in demo mode")
@@ -602,7 +602,7 @@ else:
         if st.session_state.eval_report:
             report = st.session_state.eval_report
             
-            st.subheader("?? Retrieval Metrics")
+            st.subheader("Retrieval Metrics")
             retr_summary = report.summary["retrieval"]
             col1, col2, col3, col4 = st.columns(4)
             with col1:
@@ -614,17 +614,17 @@ else:
             with col4:
                 st.metric("MRR", f"{retr_summary['avg_mrr']:.3f}")
             
-            st.subheader("?? Generation Metrics")
+            st.subheader("Generation Metrics")
             gen_summary = report.summary["generation"]
             col1, col2, col3 = st.columns(3)
             with col1:
                 st.metric("Citation Accuracy", f"{gen_summary['citation_accuracy']:.1%}")
             with col2:
-                st.metric("Schema Validity", "?" if gen_summary['schema_validity'] else "?")
+                st.metric("Schema Validity", "Yes" if gen_summary['schema_validity'] else "No")
             with col3:
                 st.metric("Avg Recommendations", f"{gen_summary['avg_recommendations']:.1f}")
             
-            st.subheader("?? Analytics Metrics")
+            st.subheader("Analytics Metrics")
             ana_summary = report.summary["analytics"]
             col1, col2, col3, col4 = st.columns(4)
             with col1:
@@ -634,7 +634,7 @@ else:
             with col3:
                 st.metric("vs Baseline", f"{ana_summary['improvement_vs_baseline']:+.1f}%")
             with col4:
-                st.metric("Within ±50", f"{ana_summary['prediction_within_50']:.1%}")
+                st.metric("Within +/-50", f"{ana_summary['prediction_within_50']:.1%}")
             
             # Detailed breakdown
             with st.expander("Detailed Retrieval Results"):

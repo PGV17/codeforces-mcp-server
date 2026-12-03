@@ -8,6 +8,8 @@ Metrics: Recall@K, nDCG, citation accuracy, schema validity, MAE/RMSE.
 import os
 import json
 import time
+import asyncio
+import concurrent.futures
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,6 +41,16 @@ class RetrievalMetrics:
     mrr: float = 0.0  # Mean Reciprocal Rank
 
 
+def run_sync(coro):
+    """Run a coroutine from synchronous code, even inside an active event loop."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
+        return executor.submit(asyncio.run, coro).result()
+
+
 def load_eval_queries(handle: str) -> List[Dict[str, Any]]:
     """Load evaluation queries with ground truth relevant chunk IDs."""
     fixture_path = EVAL_FIXTURES_DIR / f"{handle}_eval_queries.jsonl"
@@ -47,17 +59,17 @@ def load_eval_queries(handle: str) -> List[Dict[str, Any]]:
         return [
             {
                 "query": "segment tree lazy propagation bug",
-                "relevant_ids": ["tourist_123456792_function_push_1"],
+                "relevant_ids": ["tourist_123456792_method_push_46"],
                 "focus": "data structures"
             },
             {
                 "query": "bitmask DP optimization meet in the middle",
-                "relevant_ids": ["tourist_123456793_function_main_1"],
+                "relevant_ids": ["tourist_123456793_main_main_17"],
                 "focus": "dp"
             },
             {
                 "query": "off by one error fix",
-                "relevant_ids": ["tourist_123456792_function_push_1"],
+                "relevant_ids": ["tourist_123456792_method_push_46"],
                 "focus": "bugs"
             },
         ]
@@ -108,9 +120,9 @@ def evaluate_retrieval(handle: str, top_k: int = 20) -> List[RetrievalEvalResult
                 # Precision@K
                 precision_at_k[k] = len(retrieved_k & relevant_ids) / k
                 
-                # nDCG@K
-                if len(y_true) >= k:
-                    ndcg_at_k[k] = ndcg_score([y_true[:k]], [y_score[:k]])
+                # nDCG@K (needs at least 2 samples and a positive label)
+                if k >= 2 and len(y_true) >= k and any(y_true[:k]):
+                    ndcg_at_k[k] = float(ndcg_score([y_true[:k]], [y_score[:k]]))
                 else:
                     ndcg_at_k[k] = 0.0
         
@@ -123,11 +135,12 @@ def evaluate_retrieval(handle: str, top_k: int = 20) -> List[RetrievalEvalResult
         
         results.append(RetrievalEvalResult(
             query=query,
-            relevantIds=list(relevant_ids),
-            retrievedIds=retrieved_ids,
-            recallAtK=recall_at_k,
-            ndcgAtK=ndcg_at_k,
-            precisionAtK=precision_at_k,
+            relevant_ids=list(relevant_ids),
+            retrieved_ids=retrieved_ids,
+            recall_at_k=recall_at_k,
+            ndcg_at_k=ndcg_at_k,
+            precision_at_k=precision_at_k,
+            mrr=mrr,
         ))
     
     return results
@@ -186,10 +199,10 @@ def evaluate_analytics(handle: str) -> List[AnalyticsEvalResult]:
     - MAE: Mean Absolute Error vs actual next rating
     - RMSE: Root Mean Squared Error
     - Baseline comparison: Simple linear extrapolation
-    - Prediction within 50: % predictions within ±50 rating points
+    - Prediction within 50: % predictions within +/-50 rating points
     """
-    # Fetch rating history
-    result = await fetch_all(handle, mode=os.getenv("INGEST_MODE", "fixture"))
+    # Fetch rating history (sync helper so eval can be called from Streamlit)
+    result = run_sync(fetch_all(handle, mode=os.getenv("INGEST_MODE", "fixture")))
     
     if len(result.rating_history) < 3:
         return [AnalyticsEvalResult(
@@ -266,27 +279,27 @@ def run_full_evaluation(handle: str = "tourist") -> FullEvalReport:
     summary = {
         "handle": handle,
         "retrieval": {
-            "avg_recall_at_5": np.mean([r.recallAtK.get(5, 0) for r in retrieval]),
-            "avg_ndcg_at_10": np.mean([r.ndcgAtK.get(10, 0) for r in retrieval]),
-            "avg_precision_at_5": np.mean([r.precisionAtK.get(5, 0) for r in retrieval]),
+            "avg_recall_at_5": np.mean([r.recall_at_k.get(5, 0) for r in retrieval]),
+            "avg_ndcg_at_10": np.mean([r.ndcg_at_k.get(10, 0) for r in retrieval]),
+            "avg_precision_at_5": np.mean([r.precision_at_k.get(5, 0) for r in retrieval]),
             "avg_mrr": np.mean([r.mrr for r in retrieval]),
         },
         "generation": {
-            "citation_accuracy": np.mean([g.citationAccuracy for g in generation]),
-            "schema_validity": all(g.schemaValidity for g in generation),
-            "avg_recommendations": np.mean([g.recommendationCount for g in generation]),
-            "avg_unique_citations": np.mean([g.uniqueCitations for g in generation]),
+            "citation_accuracy": np.mean([g.citation_accuracy for g in generation]),
+            "schema_validity": all(g.schema_validity for g in generation),
+            "avg_recommendations": np.mean([g.recommendation_count for g in generation]),
+            "avg_unique_citations": np.mean([g.unique_citations for g in generation]),
         },
         "analytics": {
             "mae": np.mean([a.mae for a in analytics]),
             "rmse": np.mean([a.rmse for a in analytics]),
-            "baseline_mae": np.mean([a.baselineMAE for a in analytics]),
+            "baseline_mae": np.mean([a.baseline_mae for a in analytics]),
             "improvement_vs_baseline": (
-                (np.mean([a.baselineMAE for a in analytics]) - np.mean([a.mae for a in analytics]))
-                / np.mean([a.baselineMAE for a in analytics]) * 100
-                if np.mean([a.baselineMAE for a in analytics]) > 0 else 0
+                (np.mean([a.baseline_mae for a in analytics]) - np.mean([a.mae for a in analytics]))
+                / np.mean([a.baseline_mae for a in analytics]) * 100
+                if np.mean([a.baseline_mae for a in analytics]) > 0 else 0
             ),
-            "prediction_within_50": np.mean([a.predictionWithin50 for a in analytics]),
+            "prediction_within_50": np.mean([a.prediction_within_50 for a in analytics]),
         }
     }
     
@@ -304,48 +317,43 @@ def print_eval_report(report: FullEvalReport):
     print("EVALUATION REPORT")
     print("="*60)
     
-    print("\n?? RETRIEVAL METRICS")
+    print("\nRETRIEVAL METRICS")
     for k in EVAL_K_VALUES:
-        recalls = [r.recallAtK.get(k, 0) for r in report.retrieval]
-        ndcgs = [r.ndcgAtK.get(k, 0) for r in report.retrieval]
-        precs = [r.precisionAtK.get(k, 0) for r in report.retrieval]
+        recalls = [r.recall_at_k.get(k, 0) for r in report.retrieval]
+        ndcgs = [r.ndcg_at_k.get(k, 0) for r in report.retrieval]
+        precs = [r.precision_at_k.get(k, 0) for r in report.retrieval]
         if recalls:
             print(f"  @{k}: Recall={np.mean(recalls):.3f}, nDCG={np.mean(ndcgs):.3f}, Precision={np.mean(precs):.3f}")
     
     print(f"  MRR: {np.mean([r.mrr for r in report.retrieval]):.3f}")
     
-    print("\n?? GENERATION METRICS")
-    print(f"  Citation Accuracy: {np.mean([g.citationAccuracy for g in report.generation]):.1%}")
-    print(f"  Schema Validity: {all(g.schemaValidity for g in report.generation)}")
-    print(f"  Avg Recommendations: {np.mean([g.recommendationCount for g in report.generation]):.1f}")
-    print(f"  Avg Unique Citations: {np.mean([g.uniqueCitations for g in report.generation]):.1f}")
+    print("\nGENERATION METRICS")
+    print(f"  Citation Accuracy: {np.mean([g.citation_accuracy for g in report.generation]):.1%}")
+    print(f"  Schema Validity: {all(g.schema_validity for g in report.generation)}")
+    print(f"  Avg Recommendations: {np.mean([g.recommendation_count for g in report.generation]):.1f}")
+    print(f"  Avg Unique Citations: {np.mean([g.unique_citations for g in report.generation]):.1f}")
     
-    print("\n?? ANALYTICS METRICS")
+    print("\nANALYTICS METRICS")
     print(f"  MAE: {np.mean([a.mae for a in report.analytics]):.1f}")
     print(f"  RMSE: {np.mean([a.rmse for a in report.analytics]):.1f}")
-    print(f"  Baseline MAE: {np.mean([a.baselineMAE for a in report.analytics]):.1f}")
+    print(f"  Baseline MAE: {np.mean([a.baseline_mae for a in report.analytics]):.1f}")
     print(f"  Improvement vs Baseline: {report.summary['analytics']['improvement_vs_baseline']:.1f}%")
-    print(f"  Prediction within ±50: {np.mean([a.predictionWithin50 for a in report.analytics]):.1%}")
+    print(f"  Prediction within +/-50: {np.mean([a.prediction_within_50 for a in report.analytics]):.1%}")
     
     print("\n" + "="*60)
 
 
 if __name__ == "__main__":
     import sys
-    import asyncio
     
     handle = sys.argv[1] if len(sys.argv) > 1 else "tourist"
     
-    # Run async evaluation
-    async def run():
-        report = run_full_evaluation(handle)
-        print_eval_report(report)
-        
-        # Save report
-        output_path = EVAL_FIXTURES_DIR / f"{handle}_eval_report.json"
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(output_path, "w") as f:
-            json.dump(report.model_dump(by_alias=True), f, indent=2)
-        print(f"\nReport saved to {output_path}")
+    report = run_full_evaluation(handle)
+    print_eval_report(report)
     
-    asyncio.run(run())
+    # Save report
+    output_path = EVAL_FIXTURES_DIR / f"{handle}_eval_report.json"
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as f:
+        json.dump(report.model_dump(by_alias=True), f, indent=2)
+    print(f"\nReport saved to {output_path}")
