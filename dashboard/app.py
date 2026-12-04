@@ -1,7 +1,7 @@
 """
 dashboard/app.py
 ----------------
-Streamlit dashboard for Codeforces Rating Trajectory & Code Improvement RAG.
+Streamlit dashboard for the Codeforces AI Coach.
 """
 
 import os
@@ -32,9 +32,10 @@ from ai.rag.eval import run_full_evaluation
 RAG_API_URL = os.getenv("RAG_API_URL", "http://localhost:8001")
 MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", "http://localhost:8080")
 FIXTURES_DIR = Path(__file__).parent.parent / "ai" / "fixtures"
+DEFAULT_TOP_K = int(os.getenv("RETRIEVAL_TOP_K", "20"))
 
 st.set_page_config(
-    page_title="Codeforces RAG Dashboard",
+    page_title="Codeforces AI Coach",
     page_icon=":material/insights:",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -142,7 +143,7 @@ def render_pattern_badges(patterns: List[str]):
 # --- Sidebar -------------------------------------------------------------------
 
 with st.sidebar:
-    st.title("Codeforces RAG")
+    st.title("Codeforces AI Coach")
     st.markdown("---")
     
     # Handle input
@@ -161,12 +162,12 @@ with st.sidebar:
     )
     mode_value = "fixture" if mode.startswith("fixture") else "live"
     
-    # Load button
-    if st.button("Load Data", type="primary", use_container_width=True):
+    # Fetch button
+    if st.button("Fetch Telemetry", type="primary", use_container_width=True):
         if handle:
             st.session_state.handle = handle
             st.session_state.mode = mode_value
-            with st.spinner(f"Loading data for {handle}..."):
+            with st.spinner(f"Fetching telemetry for {handle}..."):
                 asyncio.run(load_data(handle, mode_value))
             st.success(f"Loaded {len(st.session_state.rating_data)} contests, {len(st.session_state.submissions)} submissions")
             st.rerun()
@@ -193,7 +194,7 @@ with st.sidebar:
 # --- Main Tabs -----------------------------------------------------------------
 
 if not st.session_state.handle:
-    st.info("Enter a Codeforces handle in the sidebar and click **Load Data** to begin")
+    st.info("Enter a Codeforces handle in the sidebar and click **Fetch Telemetry** to begin")
     
     # Show demo preview
     st.markdown("### What this dashboard shows")
@@ -201,7 +202,7 @@ if not st.session_state.handle:
     
     with col1:
         st.markdown("""
-        **Rating Trajectory**
+        **Performance Analytics**
         - Interactive rating chart with deltas
         - Volatility and trend analysis
         - Major drops/gains highlighted
@@ -210,7 +211,7 @@ if not st.session_state.handle:
     
     with col2:
         st.markdown("""
-        **Weakness Analysis**
+        **Problem Evidence**
         - Tag performance heatmap
         - Verdict distribution
         - Failure pattern detection
@@ -219,11 +220,11 @@ if not st.session_state.handle:
     
     with col3:
         st.markdown("""
-        **RAG Improvement Plan**
-        - Hybrid retrieval (BM25 + CodeBERT)
-        - Cross-encoder reranking
+        **Personalized Training Plan**
+        - Telemetry evidence collection
+        - Transparent evidence scoring
         - Schema-validated JSON output
-        - Source-cited recommendations
+        - Evidence-backed recommendations
         """)
     
     st.markdown("---")
@@ -235,15 +236,15 @@ if not st.session_state.handle:
 else:
     # Create tabs
     tab1, tab2, tab3, tab4 = st.tabs([
-        "Rating Trajectory",
-        "Weakness Analysis",
-        "RAG Improvement Plan",
-        "Evaluation & Stats"
+        "Performance Analytics",
+        "Problem Evidence",
+        "Training Plan",
+        "AI Coach"
     ])
     
-    # --- Tab 1: Rating Trajectory ----------------------------------------------
+    # --- Tab 1: Performance Analytics ------------------------------------------
     with tab1:
-        st.header("Rating Trajectory")
+        st.header("Performance Analytics")
         
         if st.session_state.rating_data:
             ratings = [r["newRating"] for r in st.session_state.rating_data]
@@ -355,9 +356,9 @@ else:
                     hide_index=True
                 )
     
-    # --- Tab 2: Weakness Analysis ----------------------------------------------
+    # --- Tab 2: Problem Evidence ------------------------------------------------
     with tab2:
-        st.header("Weakness Analysis")
+        st.header("Problem Evidence")
         
         if st.session_state.submissions:
             # Process submissions
@@ -468,44 +469,38 @@ else:
             fig_lang = px.pie(values=lang_counts.values, names=lang_counts.index)
             st.plotly_chart(fig_lang, use_container_width=True)
     
-    # --- Tab 3: RAG Improvement Plan -------------------------------------------
+    # --- Tab 3: Training Plan --------------------------------------------------
     with tab3:
-        st.header("RAG Improvement Plan")
+        st.header("Training Plan")
         
-        col1, col2 = st.columns([3, 1])
+        focus = st.text_input(
+            "Focus Area (optional)",
+            placeholder="e.g., data structures, dp, graphs, segment tree",
+            help="Leave empty for comprehensive analysis"
+        )
         
-        with col1:
-            focus = st.text_input(
-                "Focus Area (optional)",
-                placeholder="e.g., data structures, dp, graphs, segment tree",
-                help="Leave empty for comprehensive analysis"
-            )
-        
-        with col2:
-            top_k = st.number_input("Top-K Chunks", min_value=5, max_value=50, value=20)
-        
-        if st.button("Generate Improvement Plan", type="primary", use_container_width=True):
+        if st.button("Build Study Plan", type="primary", use_container_width=True):
             if st.session_state.handle:
-                with st.spinner("Retrieving relevant code chunks..."):
+                with st.spinner("Fetching telemetry evidence..."):
                     response = retrieve_chunks(
                         handle=st.session_state.handle,
                         query=focus or "comprehensive improvement plan",
-                        top_k=top_k
+                        top_k=DEFAULT_TOP_K
                     )
                     st.session_state.retrieved_chunks = response.chunks
                 
-                with st.spinner("Generating improvement plan..."):
+                with st.spinner("Building your study plan..."):
                     plan = generate_improvement_plan(
                         handle=st.session_state.handle,
                         focus=focus if focus else None,
-                        top_k=top_k,
+                        top_k=DEFAULT_TOP_K,
                         mode=st.session_state.mode,
                         rating_history=st.session_state.rating_data,
                         submissions=st.session_state.submissions,
                     )
                     st.session_state.improvement_plan = plan
                 
-                st.success("Plan generated!")
+                st.success("Study plan ready!")
                 st.rerun()
             else:
                 st.error("No handle loaded")
@@ -544,14 +539,14 @@ else:
                 st.markdown(pattern_html, unsafe_allow_html=True)
             
             # Recommendations
-            st.subheader("Recommendations")
+            st.subheader("Training Recommendations")
             
             for i, rec in enumerate(plan.recommendations):
                 with st.expander(f"{rec.priority.value.upper()} - {rec.tag}", expanded=i==0):
                     st.markdown(f"**Issue:** {rec.issue_summary}")
                     
                     if rec.citations:
-                        st.markdown("**Sources:** " + render_citation_badges(rec.citations), unsafe_allow_html=True)
+                        st.markdown("**Evidence References:** " + render_citation_badges(rec.citations), unsafe_allow_html=True)
                     
                     if rec.practice_problems:
                         st.markdown("**Practice Problems:**")
@@ -569,30 +564,30 @@ else:
                             st.code(rp.fixed_pattern, language="cpp")
                             st.caption(rp.explanation)
         
-        # Retrieved chunks
+        # Telemetry evidence
         if st.session_state.retrieved_chunks:
-            with st.expander("Retrieved Chunks (Debug)", expanded=False):
+            with st.expander("Telemetry Evidence (Debug)", expanded=False):
                 for i, chunk in enumerate(st.session_state.retrieved_chunks):
-                    st.markdown(f"**Chunk {i+1}** (Score: {chunk.score:.4f})")
+                    st.markdown(f"**Evidence {i+1}** (Score: {chunk.score:.4f})")
                     st.markdown(f"Contest: {chunk.contest_id} | Problem: {chunk.problem_index} ({chunk.problem_name}) | Rating: {chunk.problem_rating} | Verdict: {chunk.verdict}")
-                    st.markdown(f"Type: {chunk.chunk_type} | Name: {chunk.name}")
+                    st.markdown(f"Evidence Type: {chunk.chunk_type} | Name: {chunk.name}")
                     if chunk.failure_patterns:
                         st.markdown(render_pattern_badges(chunk.failure_patterns), unsafe_allow_html=True)
                     st.code(chunk.content[:500] + ("..." if len(chunk.content) > 500 else ""), language=chunk.language.lower())
                     st.divider()
     
-    # --- Tab 4: Evaluation & Stats ---------------------------------------------
+    # --- Tab 4: AI Coach --------------------------------------------------------
     with tab4:
-        st.header("Evaluation & System Stats")
+        st.header("AI Coach")
         
         col1, col2 = st.columns(2)
         
         with col1:
-            if st.button("Run Full Evaluation", use_container_width=True):
-                with st.spinner("Running evaluation suite..."):
+            if st.button("Analyze Profile", use_container_width=True):
+                with st.spinner("Analyzing profile..."):
                     report = run_full_evaluation(st.session_state.handle)
                     st.session_state.eval_report = report
-                st.success("Evaluation complete!")
+                st.success("Profile analysis complete!")
                 st.rerun()
         
         with col2:
@@ -605,7 +600,7 @@ else:
         if st.session_state.eval_report:
             report = st.session_state.eval_report
             
-            st.subheader("Retrieval Metrics")
+            st.subheader("Evidence Metrics")
             retr_summary = report.summary["retrieval"]
             col1, col2, col3, col4 = st.columns(4)
             with col1:
@@ -617,7 +612,7 @@ else:
             with col4:
                 st.metric("MRR", f"{retr_summary['avg_mrr']:.3f}")
             
-            st.subheader("Generation Metrics")
+            st.subheader("Study Plan Metrics")
             gen_summary = report.summary["generation"]
             col1, col2, col3 = st.columns(3)
             with col1:
@@ -627,7 +622,7 @@ else:
             with col3:
                 st.metric("Avg Recommendations", f"{gen_summary['avg_recommendations']:.1f}")
             
-            st.subheader("Analytics Metrics")
+            st.subheader("Performance Metrics")
             ana_summary = report.summary["analytics"]
             col1, col2, col3, col4 = st.columns(4)
             with col1:
@@ -640,7 +635,7 @@ else:
                 st.metric("Within +/-50", f"{ana_summary['prediction_within_50']:.1%}")
             
             # Detailed breakdown
-            with st.expander("Detailed Retrieval Results"):
+            with st.expander("Detailed Evidence Results"):
                 for r in report.retrieval:
                     st.markdown(f"**Query:** {r.query}")
                     st.json({
@@ -650,16 +645,16 @@ else:
                         "mrr": r.mrr
                     })
             
-            with st.expander("Detailed Generation Results"):
+            with st.expander("Detailed Study Plan Results"):
                 for g in report.generation:
                     st.json(g.model_dump(by_alias=True))
             
-            with st.expander("Detailed Analytics Results"):
+            with st.expander("Detailed Performance Results"):
                 for a in report.analytics:
                     st.json(a.model_dump(by_alias=True))
 
 # --- Footer --------------------------------------------------------------------
 
 st.markdown("---")
-st.caption("Codeforces RAG Dashboard | Built for AI Engineer Portfolio | "
-           f"RAG API: {RAG_API_URL} | MCP Server: {MCP_SERVER_URL}")
+st.caption("Codeforces AI Coach | Built for AI Engineer Portfolio | "
+           f"Backend API: {RAG_API_URL} | MCP Server: {MCP_SERVER_URL}")

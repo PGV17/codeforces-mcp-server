@@ -1,6 +1,6 @@
-# Codeforces Rating Trajectory & Contest-Code Improvement RAG System
+# Codeforces AI Coach
 
-A retrieval-augmented generation (RAG) system for Codeforces that uses public Codeforces API telemetry directly. It converts rating history, verdicts, problem tags, and problem-attempt metadata into cited evidence, then generates schema-validated improvement plans. No vector database, embedding model, or source-code retrieval is required. The repository includes a FastAPI RAG backend, an MCP server, and a Streamlit dashboard.
+A retrieval-augmented generation system for Codeforces that uses public Codeforces API telemetry directly. It converts rating history, verdicts, problem tags, and problem-attempt metadata into cited evidence, then generates schema-validated improvement plans. No vector database, embedding model, or source-code retrieval is required. The repository includes a FastAPI backend, an MCP server, and a Streamlit dashboard.
 
 ## What It Does
 
