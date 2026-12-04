@@ -7,6 +7,7 @@ Endpoints: /retrieve, /generate-plan, /analyze-rating, /health
 
 import os
 import time
+import asyncio
 from contextlib import asynccontextmanager
 from typing import List, Dict, Any, Optional
 
@@ -157,14 +158,17 @@ async def generate_plan_endpoint(request: GeneratePlanRequest):
     - **focus**: Optional focus area (e.g., "data structures", "dp", "graphs")
     - **top_k**: Number of chunks to retrieve (default 20)
     - **filters**: Metadata filters
+    - **mode**: Optional data source override ("live" or "fixture")
     """
     try:
         start = time.perf_counter()
-        plan = generate_improvement_plan(
+        plan = await asyncio.to_thread(
+            generate_improvement_plan,
             handle=request.handle,
             focus=request.focus,
             top_k=request.top_k,
-            filters=request.filters
+            filters=request.filters,
+            mode=request.mode,
         )
         generation_time = (time.perf_counter() - start) * 1000
         

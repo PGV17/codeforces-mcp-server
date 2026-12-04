@@ -210,6 +210,7 @@ class GeneratePlanRequest(BaseModel):
     focus: Optional[str] = None  # e.g., "data structures", "dp", "graphs"
     top_k: int = Field(default=20, alias="topK")
     filters: Optional[Dict[str, Any]] = None
+    mode: Optional[Literal["live", "fixture"]] = None  # data source override
     
     model_config = {"populate_by_name": True}
 

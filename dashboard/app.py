@@ -498,7 +498,10 @@ else:
                     plan = generate_improvement_plan(
                         handle=st.session_state.handle,
                         focus=focus if focus else None,
-                        top_k=top_k
+                        top_k=top_k,
+                        mode=st.session_state.mode,
+                        rating_history=st.session_state.rating_data,
+                        submissions=st.session_state.submissions,
                     )
                     st.session_state.improvement_plan = plan
                 

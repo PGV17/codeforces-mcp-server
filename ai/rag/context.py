@@ -115,7 +115,8 @@ def format_context_for_generation(
     chunks: List[RetrievedChunk],
     query: str,
     focus: Optional[str] = None,
-    max_tokens: int = MAX_CONTEXT_TOKENS
+    max_tokens: int = MAX_CONTEXT_TOKENS,
+    user_summary: Optional[str] = None
 ) -> str:
     """
     Format context specifically for improvement plan generation.
@@ -132,6 +133,16 @@ def format_context_for_generation(
     
     if focus:
         prompt_parts.append(f"FOCUS AREA: {focus}")
+        prompt_parts.append("")
+
+    if user_summary:
+        prompt_parts.append("=== USER PERFORMANCE DATA (AUTHORITATIVE) ===")
+        prompt_parts.append(user_summary)
+        prompt_parts.append("")
+        prompt_parts.append(
+            "Use this user-specific data. Do not reuse an example or another "
+            "competitor's profile."
+        )
         prompt_parts.append("")
     
     prompt_parts.append("=== RETRIEVED CODE CHUNKS WITH CITATIONS ===")

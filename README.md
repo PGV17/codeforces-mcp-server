@@ -10,6 +10,7 @@ A retrieval-augmented generation (RAG) system for Codeforces. It ingests rating 
 - Combines BM25, CodeBERT embeddings, reciprocal rank fusion, and cross-encoder reranking.
 - Filters retrieval by tag, problem rating, verdict, chunk type, and date.
 - Returns source-cited recommendations tied to contest and submission IDs.
+- Builds improvement plans from the selected handle's real rating and submission data, falling back to the live API when no fixture exists.
 - Evaluates retrieval quality, citation accuracy, schema validity, and rating prediction error.
 - Exposes the same pipeline through REST, MCP, and a Streamlit dashboard.
 
@@ -143,7 +144,7 @@ docker compose exec rag-api python -m ai.ingest.cli <handle> --mode live --max-s
 
 ### 4. Open the Dashboard
 
-Open http://localhost:8501 and enter a handle, or use `tourist` after loading the fixture data.
+Open http://localhost:8501 and enter a handle, or use `tourist` after loading the fixture data. If a handle has no bundled fixture, plan generation automatically falls back to the live Codeforces API.
 
 ### 5. Verify the Stack
 
@@ -245,7 +246,7 @@ Available tools:
 
 ## Sample Output
 
-The following is an abridged `ImprovementPlan` response from the mock provider. Real providers use the same schema.
+The default `mock` provider is data-driven. It fetches the requested handle and builds the diagnosis and recommendations from that handle's rating history and submission metadata. The abridged response below uses the bundled `tourist` fixture; live handles produce the same schema from their own API data.
 
 ```json
 {
@@ -259,87 +260,85 @@ The following is an abridged `ImprovementPlan` response from the mock provider. 
     "majorDrops": [],
     "majorGains": [],
     "weakTags": [
-      { "tag": "data structures", "count": 3, "avgRating": 2400 }
+      {
+        "tag": "data structures",
+        "count": 1,
+        "failedSubmissions": 1,
+        "attemptedProblems": 1,
+        "avgRating": 2400
+      },
+      {
+        "tag": "bitmask",
+        "count": 1,
+        "failedSubmissions": 1,
+        "attemptedProblems": 1,
+        "avgRating": 2800
+      }
     ],
     "failurePatterns": {
-      "off_by_one": 2,
-      "complexity_mismatch": 1
+      "edge_case_single": 2,
+      "complexity_or_io": 1
     },
     "verdictDistribution": {
-      "WRONG_ANSWER": 14,
-      "TIME_LIMIT_EXCEEDED": 2
+      "OK": 5,
+      "WRONG_ANSWER": 1,
+      "TIME_LIMIT_EXCEEDED": 1
     }
   },
   "recommendations": [
     {
       "priority": "high",
       "tag": "data structures",
-      "issueSummary": "Off-by-one errors in segment tree lazy propagation",
+      "issueSummary": "1 failed submission across 1 attempted problem at average rating 2400. Most common verdicts: WRONG_ANSWER (1).",
       "practiceProblems": [
         {
-          "contestId": 1740,
-          "index": "E",
+          "contestId": 1890,
+          "index": "D",
           "name": "Segment Tree Beats",
           "rating": 2400,
           "tags": ["data structures", "segment tree"],
-          "reason": "Practice lazy propagation with correct child updates",
-          "url": null
+          "reason": "Revisit this data structures problem (WRONG_ANSWER) and fix the failed implementation.",
+          "url": "https://codeforces.com/problemset/problem/1890/D"
         }
       ],
-      "refactoredPatterns": [
-        {
-          "originalPattern": "void push(int v) { apply_max(v<<1, tree[v].lazy); }",
-          "fixedPattern": "void push(int v) { apply_max(v<<1, tree[v].lazy); apply_max(v<<1|1, tree[v].lazy); tree[v].lazy = 0; }",
-          "explanation": "Missing right child update and lazy reset",
-          "language": "cpp",
-          "citations": [
-            {
-              "chunkId": "tourist_123456792_method_push_46",
-              "contestId": 1890,
-              "submissionId": 123456792,
-              "problemIndex": "D",
-              "problemName": "Segment Tree Beats",
-              "problemRating": 2400,
-              "verdict": "WRONG_ANSWER",
-              "quote": "void push(int v) { apply_max(v<<1, tree[v].lazy); }"
-            }
-          ]
-        }
-      ],
+      "refactoredPatterns": [],
       "citations": [
         {
-          "chunkId": "tourist_123456792_method_range_sum_81",
+          "chunkId": "tourist_123456792_method_Node_13",
           "contestId": 1890,
           "submissionId": 123456792,
           "problemIndex": "D",
           "problemName": "Segment Tree Beats",
           "problemRating": 2400,
           "verdict": "WRONG_ANSWER",
-          "quote": "long long range_sum(...)"
+          "quote": "method: Node | in Node | [cpp] | tags: data structures, segment tree | rating: 2400 | verdict: WRONG_ANSWER\nNode(): max1(0), max2(-1), cnt_max(0), sum(0), lazy(0) {}"
         }
       ]
     }
   ],
   "citations": [
     {
-      "chunkId": "tourist_123456792_method_push_46",
+      "chunkId": "tourist_123456792_method_Node_13",
       "contestId": 1890,
       "submissionId": 123456792,
       "problemIndex": "D",
       "problemName": "Segment Tree Beats",
       "problemRating": 2400,
       "verdict": "WRONG_ANSWER",
-      "quote": "void push(int v) { apply_max(v<<1, tree[v].lazy); }"
+      "quote": "method: Node | in Node | [cpp] | tags: data structures, segment tree | rating: 2400 | verdict: WRONG_ANSWER"
     }
   ],
-  "generatedAt": "2026-12-03T12:00:00Z",
-  "modelVersion": "rag-v1-mock",
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "modelVersion": "rag-v1-data",
   "totalChunksAnalyzed": 8,
   "retrievalStats": {
     "chunksRetrieved": 8,
     "chunksUsed": 8,
-    "generationTimeMs": 478.0,
-    "llmProvider": "mock"
+    "generationTimeMs": 324.0,
+    "llmProvider": "mock",
+    "dataMode": "fixture",
+    "ratingRecords": 10,
+    "submissions": 7
   }
 }
 ```
@@ -359,8 +358,8 @@ docker compose exec rag-api python -m ai.rag.eval tourist
 | MRR | 0.433 |
 | Citation accuracy | 1.00 |
 | Schema validity | true |
-| Rating MAE | 4.4 |
-| Baseline MAE | 4.4 |
+| Rating MAE | 3.9 |
+| Baseline MAE | 3.7 |
 | Predictions within +/-50 | 100% |
 
 These are fixture smoke-test numbers, not benchmark results. Run the evaluation after live ingestion to measure a real collection.
@@ -410,7 +409,7 @@ LLM_PROVIDER=mock
 BM25_INDEX_DIR=./bm25_index
 ```
 
-For a real LLM, set `LLM_PROVIDER=openai` or `LLM_PROVIDER=ollama` and provide the matching credentials or host. The default `mock` provider is deterministic and requires no external API key.
+For a real LLM, set `LLM_PROVIDER=openai` or `LLM_PROVIDER=ollama` and provide the matching credentials or host. The default `mock` provider is data-driven and requires no external LLM API key.
 
 ### Production Checklist
 

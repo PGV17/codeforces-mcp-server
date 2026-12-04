@@ -158,11 +158,21 @@ async def fetch_all(handle: str, mode: str = "live") -> FetchResult:
     handle = handle.lower()
     
     if mode == "fixture":
-        return FetchResult(
-            rating_history=sort_rating_history(load_fixture(handle, "rating")),
-            submissions=load_fixture(handle, "submissions"),
-            user_info=None
-        )
+        rating_history = load_fixture(handle, "rating")
+        submissions = load_fixture(handle, "submissions")
+
+        # Fixture mode is meant for deterministic demos, but a user may enter
+        # any Codeforces handle in the dashboard. Fall back to the live API
+        # when no fixture exists for that handle.
+        if rating_history or submissions:
+            return FetchResult(
+                rating_history=sort_rating_history(rating_history),
+                submissions=submissions,
+                user_info=None
+            )
+
+        print(f"[fetch] No fixture for {handle}; falling back to the live Codeforces API")
+        mode = "live"
     
     # Live API mode
     async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
@@ -177,6 +187,109 @@ async def fetch_all(handle: str, mode: str = "live") -> FetchResult:
         submissions=submissions,
         user_info=user_info
     )
+
+
+async def _get_problemset() -> List[Dict[str, Any]]:
+    """Load and cache the Codeforces problemset."""
+    global _PROBLEMSET_CACHE, _PROBLEMSET_CACHE_AT
+
+    now = time.monotonic()
+    if (
+        _PROBLEMSET_CACHE is not None
+        and now - _PROBLEMSET_CACHE_AT < PROBLEMSET_CACHE_SECONDS
+    ):
+        return _PROBLEMSET_CACHE
+
+    try:
+        async with httpx.AsyncClient(timeout=REQUEST_TIMEOUT) as client:
+            resp = await client.get(f"{CF_API_BASE}/problemset.problems")
+            resp.raise_for_status()
+            data = resp.json()
+        if data.get("status") != "OK":
+            print("[fetch] problemset.problems returned a non-OK status")
+            _PROBLEMSET_CACHE = []
+            _PROBLEMSET_CACHE_AT = now
+            return []
+
+        problems = data.get("result", {}).get("problems", [])
+        _PROBLEMSET_CACHE = problems
+        _PROBLEMSET_CACHE_AT = now
+        return problems
+    except Exception as e:
+        print(f"[fetch] problemset.problems failed: {e}")
+        # Cache the failure so one plan request does not retry the problemset
+        # for every weak tag.
+        _PROBLEMSET_CACHE = []
+        _PROBLEMSET_CACHE_AT = now
+        return []
+
+
+async def fetch_recommended_problems(
+    tags: List[str],
+    preferred_rating: Optional[int] = None,
+    exclude: Optional[set] = None,
+    limit: int = 3,
+) -> List[Dict[str, Any]]:
+    """Pick real Codeforces problems matching the user's weak tags."""
+    normalized_tags = {tag.strip().lower() for tag in tags if tag and tag.strip()}
+    if not normalized_tags:
+        return []
+
+    problems = await _get_problemset()
+    if not problems:
+        return []
+
+    target_rating = preferred_rating or 1500
+    excluded = exclude or set()
+    candidates = []
+
+    for problem in problems:
+        contest_id = problem.get("contestId")
+        index = problem.get("index")
+        rating = problem.get("rating")
+        if contest_id is None or not index or rating is None:
+            continue
+        if (contest_id, index) in excluded:
+            continue
+
+        problem_tags = {
+            str(tag).lower() for tag in problem.get("tags", []) if tag
+        }
+        overlap = normalized_tags.intersection(problem_tags)
+        if not overlap:
+            continue
+
+        # Keep practice near the user's current level, with a little stretch.
+        if abs(rating - target_rating) > 400:
+            continue
+
+        candidates.append((len(overlap), abs(rating - target_rating), problem, overlap))
+
+    candidates.sort(key=lambda item: (-item[0], item[1], -item[2].get("rating", 0)))
+
+    recommendations = []
+    seen = set()
+    for _, _, problem, overlap in candidates:
+        key = (problem["contestId"], problem["index"])
+        if key in seen:
+            continue
+        seen.add(key)
+        recommendations.append({
+            "contestId": problem["contestId"],
+            "index": problem["index"],
+            "name": problem.get("name", "Unknown"),
+            "rating": problem.get("rating"),
+            "tags": problem.get("tags", []),
+            "reason": f"Practice {', '.join(sorted(overlap))} at rating {problem.get('rating')}",
+            "url": (
+                f"https://codeforces.com/problemset/problem/"
+                f"{problem['contestId']}/{problem['index']}"
+            ),
+        })
+        if len(recommendations) >= limit:
+            break
+
+    return recommendations
 
 
 async def fetch_source_codes(handle: str, submissions: List[Dict[str, Any]]) -> Dict[int, str]:

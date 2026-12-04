@@ -58,9 +58,9 @@ services:
       EMBEDDING_DEVICE: "cpu"
       HF_HOME: /models
       SENTENCE_TRANSFORMERS_HOME: /models
-      INGEST_MODE: "fixture"
-      LLM_PROVIDER: "mock"
-      LOG_LEVEL: "INFO"
+      INGEST_MODE: "${INGEST_MODE:-fixture}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-mock}"
+      LOG_LEVEL: "${LOG_LEVEL:-INFO}"
     volumes:
       - ./ai:/app/ai
       # Shared with host-side ingestion so BM25 results are available here.
@@ -123,8 +123,8 @@ services:
       CHROMA_PORT: 8000
       STREAMLIT_SERVER_PORT: 8501
       STREAMLIT_SERVER_ADDRESS: 0.0.0.0
-      INGEST_MODE: "fixture"
-      LLM_PROVIDER: "mock"
+      INGEST_MODE: "${INGEST_MODE:-fixture}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-mock}"
       HF_HOME: /models
       SENTENCE_TRANSFORMERS_HOME: /models
     ports:
