@@ -2,6 +2,10 @@
 
 A retrieval-augmented generation system for Codeforces that uses public Codeforces API telemetry directly. It converts rating history, verdicts, problem tags, and problem-attempt metadata into cited evidence, then generates schema-validated improvement plans. No vector database, embedding model, or source-code retrieval is required. The repository includes a FastAPI backend, an MCP server, and a Streamlit dashboard.
 
+## Live Demo
+
+**[https://codeforces.streamlit.app/](https://codeforces.streamlit.app/)** — try the dashboard instantly (uses bundled `tourist` fixture data by default).
+
 ## What It Does
 
 - Ingests live Codeforces data or deterministic offline fixtures.
@@ -142,7 +146,10 @@ docker compose exec rag-api python -m ai.ingest.cli <handle> --mode live --max-s
 
 ### 4. Open the Dashboard
 
-Open http://localhost:8501 and enter a handle, or use `tourist` after loading the fixture data. If a handle has no bundled fixture, plan generation automatically falls back to the live Codeforces API.
+**Local:** Open http://localhost:8501 and enter a handle, or use `tourist` after loading the fixture data.  
+**Live:** https://codeforces.streamlit.app/ — no local setup required.
+
+If a handle has no bundled fixture, plan generation automatically falls back to the live Codeforces API.
 
 ### 5. Verify the Stack
 
@@ -364,9 +371,22 @@ These are fixture smoke-test numbers, not benchmark results. Run the evaluation 
 
 ## Deployment
 
+### Streamlit Cloud (Dashboard Only)
+
+The dashboard runs standalone on Streamlit Community Cloud — no separate RAG API or MongoDB needed for demo/fixture mode:
+
+```bash
+# Repository: https://github.com/PGV17/codeforces-mcp-server
+# Main file: dashboard/app.py
+# Python version: 3.11
+# Requirements: requirements-dashboard.txt (includes core deps)
+```
+
+Live: https://codeforces.streamlit.app/
+
 ### Docker Compose on a VM
 
-Docker Compose is the tested deployment path. Start the stack on a Linux host with:
+Docker Compose is the tested deployment path for the full stack (MCP + RAG API + Dashboard + MongoDB). Start on a Linux host with:
 
 ```bash
 docker compose up --build -d
