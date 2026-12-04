@@ -1,18 +1,8 @@
-# Shared dependencies for the RAG engine, ingestion pipeline, and dashboard.
-# Keep this file limited to what the Python services actually import.
+# Shared dependencies for the RAG engine, ingestion summary, and dashboard.
+# Retrieval uses the public Codeforces API directly; no vector database,
+# embedding model, or cross-encoder is required.
 
-# --- ML / NLP -------------------------------------------------------------------
-torch>=2.1.0
-transformers>=4.35.0
-sentence-transformers>=2.2.0
-accelerate>=0.25.0
-
-# --- Vector DB & Search ---------------------------------------------------------
-# Pinned to match the chromadb/chroma:1.5.9 server image.
-chromadb==1.5.9
-rank-bm25>=0.2.2
-
-# --- Code Parsing (tree-sitter) -------------------------------------------------
+# --- Code Parsing (fixture-only ingestion summary) ------------------------------
 tree-sitter>=0.21.0
 tree-sitter-cpp>=0.23.0
 tree-sitter-python>=0.23.0

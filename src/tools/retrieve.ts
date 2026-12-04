@@ -41,7 +41,7 @@ export async function retrieveCodeChunks(
 
 export const retrieveCodeChunksTool = {
   name: "retrieve_code_chunks",
-  description: "Hybrid search (BM25 + CodeBERT embeddings + cross-encoder rerank) over user's contest code with metadata filtering",
+  description: "Retrieve Codeforces telemetry evidence: recent attempts, weak-tag matches, rating-gap examples, and rating-bucket progression",
   inputSchema: {
     type: "object",
     properties: {
@@ -51,7 +51,7 @@ export const retrieveCodeChunksTool = {
       },
       query: {
         type: "string",
-        description: "Search query (natural language or code snippet)",
+        description: "Search query (natural language)",
       },
       topK: {
         type: "number",
@@ -88,7 +88,7 @@ export const retrieveCodeChunksTool = {
           },
           chunkType: {
             type: "string",
-            description: "Filter by chunk type (function, class, block, etc.)",
+            description: "Filter by evidence type (recent_attempt, weak_tag, rating_gap, rating_progress)",
           },
           dateFrom: {
             type: "number",

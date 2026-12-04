@@ -32,14 +32,19 @@ class ContextWindow:
             parts.append(system_prompt)
             parts.append("")
         
-        parts.append("=== RETRIEVED CODE CHUNKS (CITED) ===")
+        parts.append("=== CODEFORCES TELEMETRY EVIDENCE (CITED) ===")
+        parts.append("")
+        parts.append(
+            "The public Codeforces API does not provide submission source code. "
+            "Use only the rating, verdict, tag, and problem-attempt evidence below."
+        )
         parts.append("")
         
         for citation in self.citations:
             parts.append(f"[SOURCE {citation.to_short_string()}]")
             parts.append(f"Contest: {citation.contest_id}, Problem: {citation.problem_index} ({citation.problem_name})")
             parts.append(f"Rating: {citation.problem_rating}, Verdict: {citation.verdict}")
-            parts.append(f"Excerpt: {citation.quote}")
+            parts.append(f"Evidence Excerpt: {citation.quote}")
             parts.append("")
         
         parts.append("=== USER QUERY ===")
@@ -80,7 +85,7 @@ def assemble_context(
     reserve_tokens: int = 500  # Reserve for prompt template + generation
 ) -> ContextWindow:
     """
-    Assemble bounded context window from retrieved chunks.
+    Assemble a bounded context window from telemetry evidence.
     Includes citation tracking for grounded generation.
     """
     available_tokens = max_tokens - reserve_tokens
@@ -127,8 +132,19 @@ def format_context_for_generation(
     prompt_parts = []
     
     prompt_parts.append("You are an expert competitive programming coach.")
-    prompt_parts.append("Analyze the user's Codeforces contest code and rating history.")
-    prompt_parts.append("Generate a structured improvement plan with specific, actionable recommendations.")
+    prompt_parts.append(
+        "Analyze only the provided Codeforces performance telemetry: rating "
+        "history, verdicts, tags, and specific problem attempts."
+    )
+    prompt_parts.append(
+        "The public Codeforces API does not expose the user's source code. "
+        "Never claim to have seen, quote, or fix source code that is not in "
+        "the evidence. Do not invent submissions, verdicts, or problem IDs."
+    )
+    prompt_parts.append(
+        "Generate a structured improvement plan with specific, actionable "
+        "recommendations grounded in the evidence."
+    )
     prompt_parts.append("")
     
     if focus:
@@ -145,7 +161,7 @@ def format_context_for_generation(
         )
         prompt_parts.append("")
     
-    prompt_parts.append("=== RETRIEVED CODE CHUNKS WITH CITATIONS ===")
+    prompt_parts.append("=== CODEFORCES TELEMETRY EVIDENCE WITH CITATIONS ===")
     prompt_parts.append("")
     
     for citation in context_window.citations:
@@ -157,7 +173,7 @@ def format_context_for_generation(
         prompt_parts.append(f"Rating: {citation.problem_rating}, Verdict: {citation.verdict}")
         if citation.problem_rating and citation.problem_rating >= 2400:
             prompt_parts.append("[HIGH-RATING PROBLEM]")
-        prompt_parts.append("Code Excerpt:")
+        prompt_parts.append("Evidence Excerpt:")
         prompt_parts.append(citation.quote)
         prompt_parts.append("")
     
@@ -167,8 +183,14 @@ def format_context_for_generation(
     
     prompt_parts.append("=== OUTPUT FORMAT (JSON) ===")
     prompt_parts.append("Generate a valid JSON object matching the ImprovementPlan schema.")
-    prompt_parts.append("Every recommendation MUST include citations referencing the SOURCE IDs above.")
-    prompt_parts.append("Do not hallucinate citations - only use the provided sources.")
+    prompt_parts.append(
+        "Every recommendation MUST include citations referencing the SOURCE "
+        "IDs above when evidence is available."
+    )
+    prompt_parts.append(
+        "Do not hallucinate citations, code, submissions, or problem IDs. "
+        "Only use the provided telemetry sources."
+    )
     
     return "\n".join(prompt_parts)
 
@@ -238,9 +260,13 @@ if __name__ == "__main__":
     
     mock_chunks = [
         RetrievedChunk(
-            id="tourist_123456792_function_push_1",
+            id="tourist_weak_tag_segment_tree",
             score=0.95,
-            content="void push(int v) { apply_max(v<<1, tree[v].lazy); }",
+            content=(
+                "Telemetry weak-tag evidence for 'segment tree': solved 8 problem(s), "
+                "3 failed attempt(s). WRONG_ANSWER ratio 0.67, average solved rating 2100. "
+                "Struggled example: 1890D 'Segment Tree Beats' (2400, WRONG_ANSWER)."
+            ),
             metadata={},
             contestId=1890,
             submissionId=123456792,
@@ -249,14 +275,18 @@ if __name__ == "__main__":
             problemRating=2400,
             tags=["data structures", "segment tree"],
             verdict="WRONG_ANSWER",
-            chunkType="function",
-            name="push",
-            failurePatterns=["off_by_one"],
+            chunkType="weak_tag",
+            name="Weak tag: segment tree",
+            failurePatterns=["wrong_answer"],
         ),
         RetrievedChunk(
-            id="tourist_123456793_function_main_1",
+            id="tourist_recent_123456793",
             score=0.88,
-            content="int main() { dp[mask][u] = min(dp[mask][u], dp[mask][u] + w); }",
+            content=(
+                "Recent Codeforces problem attempt (failed attempt): contest 1880, "
+                "problem E 'Complex DP', rating 2800, tags: dp, bitmask. "
+                "Verdict: TIME_LIMIT_EXCEEDED. Submission ID: 123456793."
+            ),
             metadata={},
             contestId=1880,
             submissionId=123456793,
@@ -265,13 +295,13 @@ if __name__ == "__main__":
             problemRating=2800,
             tags=["dp", "bitmask"],
             verdict="TIME_LIMIT_EXCEEDED",
-            chunkType="function",
-            name="main",
+            chunkType="recent_attempt",
+            name="Recent attempt 1880E",
             failurePatterns=["complexity_mismatch"],
         ),
     ]
     
-    query = "How to fix off-by-one errors in segment tree lazy propagation?"
+    query = "Which weak tags and problem attempts should I focus on next?"
     context = assemble_context(mock_chunks, query)
     
     print(f"Context tokens: {context.total_tokens}")

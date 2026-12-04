@@ -22,7 +22,7 @@ from .schemas import (
     HealthResponse,
     ImprovementPlan, RatingAnalysis
 )
-from .retrieve import retrieve_chunks
+from .retrieve import retrieve_chunks, get_telemetry_stats
 from .generate import generate_improvement_plan, generate_rating_analysis
 from ..ingest.fetch import fetch_all
 from ..ingest.cli import ingest_handle
@@ -32,33 +32,10 @@ from ..ingest.cli import ingest_handle
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    print("[api] Starting RAG API server...")
-    # Warm up models
-    from .retrieve import get_chroma_client
-    from .rerank import get_reranker
-    from ..ingest.embed import get_model
-    
-    try:
-        get_chroma_client()
-        print("[api] ChromaDB connected")
-    except Exception as e:
-        print(f"[api] ChromaDB connection failed: {e}")
-    
-    try:
-        get_model()
-        print("[api] Embedding model loaded")
-    except Exception as e:
-        print(f"[api] Embedding model load failed: {e}")
-    
-    try:
-        get_reranker()
-        print("[api] Reranker loaded")
-    except Exception as e:
-        print(f"[api] Reranker load failed: {e}")
-    
+    # Startup. Retrieval is direct Codeforces telemetry, so there are no
+    # vector-store or embedding models to warm up.
+    print("[api] Starting RAG API server with Codeforces telemetry retrieval...")
     yield
-    
     # Shutdown
     print("[api] Shutting down...")
 
@@ -67,7 +44,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Codeforces RAG API",
-    description="Hybrid retrieval + grounded generation for competitive programming improvement",
+    description="Codeforces telemetry retrieval + grounded generation for competitive programming improvement",
     version="1.0.0",
     lifespan=lifespan
 )
@@ -90,9 +67,10 @@ async def health_check():
         status="ok",
         version="1.0.0",
         services={
-            "chromadb": "connected",
-            "embeddings": "loaded",
-            "reranker": "loaded",
+            "retrieval": "codeforces-telemetry",
+            "chromadb": "not-used",
+            "embeddings": "disabled",
+            "reranker": "telemetry-lexical",
         }
     )
 
@@ -102,10 +80,13 @@ async def health_check():
 @app.post("/retrieve", response_model=RetrieveResponse)
 async def retrieve_endpoint(request: RetrieveRequest):
     """
-    Hybrid retrieval of code chunks.
+    Retrieve Codeforces telemetry evidence for a handle.
+
+    Returns recent attempts, weak-tag matches, rating-gap examples, and
+    rating-bucket progression in the existing RetrievedChunk shape.
     
     - **handle**: Codeforces handle
-    - **query**: Search query (natural language or code snippet)
+    - **query**: Search query (natural language)
     - **top_k**: Number of results (default 20)
     - **filters**: Metadata filters (tags, rating range, verdict, etc.)
     """
@@ -156,7 +137,7 @@ async def generate_plan_endpoint(request: GeneratePlanRequest):
     
     - **handle**: Codeforces handle
     - **focus**: Optional focus area (e.g., "data structures", "dp", "graphs")
-    - **top_k**: Number of chunks to retrieve (default 20)
+    - **top_k**: Number of evidence items to retrieve (default 20)
     - **filters**: Metadata filters
     - **mode**: Optional data source override ("live" or "fixture")
     """
@@ -245,40 +226,9 @@ async def ingest_endpoint(
 
 @app.get("/stats/{handle}")
 async def get_stats(handle: str):
-    """Get collection statistics for a handle."""
+    """Get telemetry-derived evidence statistics for a handle."""
     try:
-        from .retrieve import get_chroma_client, get_or_create_collection
-        
-        client = get_chroma_client()
-        collection = get_or_create_collection(client)
-        
-        results = collection.get(
-            where={"handle": handle},
-            include=["metadatas"]
-        )
-        
-        # Aggregate stats
-        verdict_counts = {}
-        tag_counts = {}
-        chunk_types = {}
-        
-        for meta in results["metadatas"]:
-            if meta.get("verdict"):
-                verdict_counts[meta["verdict"]] = verdict_counts.get(meta["verdict"], 0) + 1
-            if meta.get("tags"):
-                for tag in meta["tags"].split(","):
-                    if tag:
-                        tag_counts[tag] = tag_counts.get(tag, 0) + 1
-            if meta.get("chunk_type"):
-                chunk_types[meta["chunk_type"]] = chunk_types.get(meta["chunk_type"], 0) + 1
-        
-        return {
-            "handle": handle,
-            "total_chunks": len(results["ids"]),
-            "verdict_distribution": verdict_counts,
-            "top_tags": dict(sorted(tag_counts.items(), key=lambda x: -x[1])[:20]),
-            "chunk_types": chunk_types,
-        }
+        return await asyncio.to_thread(get_telemetry_stats, handle)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Stats failed: {str(e)}")
 

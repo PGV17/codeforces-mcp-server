@@ -6,11 +6,12 @@ Metrics: Recall@K, nDCG, citation accuracy, schema validity, MAE/RMSE.
 """
 
 import os
+import re
 import json
 import time
 import asyncio
 import concurrent.futures
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -81,14 +82,27 @@ def load_eval_queries(handle: str) -> List[Dict[str, Any]]:
     return queries
 
 
+def _relevant_submission_ids(relevant_ids: Iterable[str]) -> set:
+    """Extract submission IDs from legacy code-chunk ground-truth IDs."""
+    submission_ids = set()
+    for relevant_id in relevant_ids:
+        match = re.search(r"_(\d{5,12})(?:_|$)", relevant_id)
+        if match:
+            submission_ids.add(int(match.group(1)))
+    return submission_ids
+
+
 def evaluate_retrieval(handle: str, top_k: int = 20) -> List[RetrievalEvalResult]:
     """
-    Evaluate retrieval quality against ground truth.
-    
+    Evaluate telemetry retrieval quality against ground truth.
+
+    Ground-truth fixtures contain legacy code-chunk IDs. Their embedded
+    submission IDs are matched to telemetry evidence for the same submission.
+
     Metrics:
-    - Recall@K: Fraction of relevant docs in top-K
+    - Recall@K: Fraction of relevant problems in top-K
     - nDCG@K: Normalized Discounted Cumulative Gain
-    - Precision@K: Relevant docs in top-K / K
+    - Precision@K: Relevant problems in top-K / K
     - MRR: Mean Reciprocal Rank
     """
     queries = load_eval_queries(handle)
@@ -97,39 +111,52 @@ def evaluate_retrieval(handle: str, top_k: int = 20) -> List[RetrievalEvalResult
     for q in queries:
         query = q["query"]
         relevant_ids = set(q["relevant_ids"])
+        relevant_submission_ids = _relevant_submission_ids(relevant_ids)
         
         # Retrieve
         response = retrieve_chunks(handle, query, top_k=top_k)
         retrieved_ids = [c.id for c in response.chunks]
+
+        def is_relevant(chunk: RetrievedChunk) -> bool:
+            if chunk.id in relevant_ids:
+                return True
+            if chunk.submission_id in relevant_submission_ids:
+                return True
+            return bool(relevant_ids.intersection({
+                str(chunk.submission_id) if chunk.submission_id else "",
+            }))
+
+        relevance = [1 if is_relevant(chunk) else 0 for chunk in response.chunks]
+        relevant_count = max(
+            len(relevant_submission_ids) or len(relevant_ids),
+            1,
+        )
         
         # Compute metrics
         recall_at_k = {}
         ndcg_at_k = {}
         precision_at_k = {}
-        
-        # Binary relevance for nDCG
-        y_true = [1 if rid in relevant_ids else 0 for rid in retrieved_ids]
-        y_score = [c.score for c in response.chunks]
+        y_score = [chunk.score for chunk in response.chunks]
         
         for k in EVAL_K_VALUES:
             if k <= len(retrieved_ids):
-                # Recall@K
-                retrieved_k = set(retrieved_ids[:k])
-                recall_at_k[k] = len(retrieved_k & relevant_ids) / len(relevant_ids) if relevant_ids else 0
-                
-                # Precision@K
-                precision_at_k[k] = len(retrieved_k & relevant_ids) / k
+                hits = sum(relevance[:k])
+                recall_at_k[k] = min(1.0, hits / relevant_count) if relevant_ids else 0.0
+                precision_at_k[k] = hits / k
                 
                 # nDCG@K (needs at least 2 samples and a positive label)
-                if k >= 2 and len(y_true) >= k and any(y_true[:k]):
-                    ndcg_at_k[k] = float(ndcg_score([y_true[:k]], [y_score[:k]]))
+                if k >= 2 and len(relevance) >= k and any(relevance[:k]):
+                    ndcg_at_k[k] = float(ndcg_score(
+                        [relevance[:k]],
+                        [y_score[:k]],
+                    ))
                 else:
                     ndcg_at_k[k] = 0.0
         
         # MRR
         mrr = 0.0
-        for rank, rid in enumerate(retrieved_ids, 1):
-            if rid in relevant_ids:
+        for rank, relevant in enumerate(relevance, 1):
+            if relevant:
                 mrr = 1.0 / rank
                 break
         

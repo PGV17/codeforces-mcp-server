@@ -252,7 +252,7 @@ def _build_diagnosis(
 
 
 def _practice_problems_from_chunks(tag: str, chunks: List[Any]) -> List[PracticeProblem]:
-    """Reuse real attempted problems when code chunks are available."""
+    """Reuse real attempted problems from telemetry evidence when available."""
     tag_lower = tag.lower()
     seen = set()
     problems = []
@@ -504,6 +504,8 @@ def _build_user_summary(
         f"Rating trend: {diagnosis.rating_trend.value}",
         f"Volatility: {diagnosis.volatility}",
         f"Total contests: {diagnosis.total_contests}",
+        "Source-code availability: unavailable from the public Codeforces API.",
+        "Do not claim to have seen or quote the user's code.",
     ]
 
     if diagnosis.weak_tags:
@@ -579,7 +581,7 @@ def _build_data_driven_plan(
         recommendations=recommendations,
         citations=[],
         generatedAt=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        modelVersion="rag-v1-data",
+        modelVersion="rag-v1-telemetry",
         totalChunksAnalyzed=len(chunks),
         retrievalStats={},
     )
@@ -667,7 +669,7 @@ def generate_improvement_plan(
 
     Pipeline:
     1. Fetch the requested user's rating history and submissions
-    2. Retrieve relevant code chunks (when the handle has an indexed collection)
+    2. Retrieve recent attempts, weak-tag evidence, and rating-gap examples
     3. Build an authoritative diagnosis from the fetched API data
     4. Generate recommendations grounded in that user's weak tags/verdicts
     5. Validate and enrich with citation verification
@@ -700,15 +702,23 @@ def generate_improvement_plan(
         f"{len(submissions)} submissions for {handle}"
     )
 
-    # 2. Retrieve chunks when available. Live Codeforces submissions do not
-    # expose source code, so this can legitimately be empty.
-    print(f"[generate] Retrieving chunks for {handle}...")
+    # 2. Retrieve telemetry evidence. Live Codeforces submissions do not
+    # expose source code; evidence is rating/verdict/tag/problem-attempt data.
+    print(f"[generate] Retrieving telemetry evidence for {handle}...")
     try:
-        chunks = retrieve_for_plan_generation(handle, focus, top_k, filters)
+        chunks = retrieve_for_plan_generation(
+            handle,
+            focus,
+            top_k,
+            filters,
+            mode=data_mode,
+            rating_history=rating_history,
+            submissions=submissions,
+        )
     except Exception as e:
-        print(f"[generate] Retrieval failed; continuing without code chunks: {e}")
+        print(f"[generate] Telemetry retrieval failed; continuing without evidence: {e}")
         chunks = []
-    print(f"[generate] Retrieved {len(chunks)} chunks")
+    print(f"[generate] Retrieved {len(chunks)} telemetry evidence items")
 
     # 3. Build the diagnosis from real API data.
     diagnosis, analysis, weak_tags = _build_diagnosis(
@@ -735,8 +745,9 @@ def generate_improvement_plan(
         )
     else:
         query = focus or (
-            "Analyze my Codeforces performance and provide a comprehensive "
-            "improvement plan with specific practice problems and code fixes."
+            "Analyze my Codeforces telemetry and provide a comprehensive "
+            "improvement plan with specific practice problems. Do not invent "
+            "or quote source code because the API does not provide it."
         )
         user_summary = _build_user_summary(handle, diagnosis, submissions)
         prompt = format_context_for_generation(

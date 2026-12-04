@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 
 /**
- * Codeforces AI Analytics Server — src/index.ts
+ * Codeforces AI Analytics Server ï¿½ src/index.ts
  *
  * Architecture:
- *  • Express HTTP server (port 8080 for Google Cloud Run)
- *  • MCP protocol delivered via SSEServerTransport (/sse + /messages)
- *  • MongoDB caching via Mongoose (24-hour TTL)
- *  • TensorFlow rating prediction via Python child_process
- *  • RAG integration via FastAPI backend
+ *  ï¿½ Express HTTP server (port 8080 for Google Cloud Run)
+ *  ï¿½ MCP protocol delivered via SSEServerTransport (/sse + /messages)
+ *  ï¿½ MongoDB caching via Mongoose (24-hour TTL)
+ *  ï¿½ TensorFlow rating prediction via Python child_process
+ *  ï¿½ RAG integration via FastAPI backend
  */
 
 import "dotenv/config";
@@ -160,7 +160,7 @@ class CodeforcesAPI {
     }
   }
 
-  // -- getUserInfo — with MongoDB cache ----------------------------------------
+  // -- getUserInfo ï¿½ with MongoDB cache ----------------------------------------
 
   async getUserInfo(handles: string[]): Promise<CodeforcesUser[]> {
     // For simplicity, cache only single-handle lookups
@@ -191,7 +191,7 @@ class CodeforcesAPI {
     });
   }
 
-  // -- getUserRating — with MongoDB cache --------------------------------------
+  // -- getUserRating ï¿½ with MongoDB cache --------------------------------------
 
   async getUserRating(handle: string): Promise<CodeforcesRatingChange[]> {
     const key = handle.toLowerCase();
@@ -681,7 +681,16 @@ async function main() {
 
   // 3. Build Express app
   const app = express();
-  app.use(express.json());
+  // The MCP SSE transport reads the raw POST /messages body itself. Skip the
+  // global JSON parser for that route so the stream is still readable.
+  const jsonParser = express.json();
+  app.use((req, res, next) => {
+    if (req.path === "/messages") {
+      next();
+      return;
+    }
+    jsonParser(req, res, next);
+  });
 
   // Health check endpoint (required for Cloud Run)
   app.get("/health", (_req, res) => {
@@ -693,7 +702,7 @@ async function main() {
   const transports = new Map<string, SSEServerTransport>();
 
   /**
-   * GET /sse  — clients connect here to open the SSE stream.
+   * GET /sse  ï¿½ clients connect here to open the SSE stream.
    * The MCP SDK takes over and streams JSON-RPC messages.
    */
   app.get("/sse", async (req, res) => {
@@ -712,7 +721,7 @@ async function main() {
   });
 
   /**
-   * POST /messages  — clients send JSON-RPC requests here.
+   * POST /messages  ï¿½ clients send JSON-RPC requests here.
    * The sessionId query param identifies which SSE stream to reply on.
    */
   app.post("/messages", async (req, res) => {

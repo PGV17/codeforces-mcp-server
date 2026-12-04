@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document tracks the changes introduced when upgrading the original Codeforces MCP server to the RAG-enhanced system.
+This document tracks the changes introduced when upgrading the original Codeforces MCP server to the RAG-enhanced system. The v2 RAG layer now retrieves Codeforces telemetry directly; ChromaDB, BM25, and embedding models have been removed.
 
 ## Interface Changes
 
@@ -17,7 +17,7 @@ This document tracks the changes introduced when upgrading the original Codeforc
 | `get_contest_standings` | Preserved | Unchanged |
 | `get_problems` | Preserved | Unchanged |
 | `predict_future_rating` | Preserved | Uses TensorFlow when available, linear fallback otherwise |
-| `retrieve_code_chunks` | New | Hybrid search over ingested code chunks with metadata filters |
+| `retrieve_code_chunks` | New | Telemetry evidence retrieval with metadata filters |
 | `generate_improvement_plan` | New | Full RAG pipeline returning a schema-validated, cited plan |
 | `analyze_rating_trajectory` | New | Structured rating analytics and optional prediction |
 
@@ -37,24 +37,13 @@ This document tracks the changes introduced when upgrading the original Codeforc
 | Service | Port | Purpose |
 |---------|------|---------|
 | `mongodb` | 27017 | Existing user and rating cache |
-| `chromadb` | 8000 | New vector database |
-| `rag-api` | 8001 | New FastAPI RAG backend |
+| `rag-api` | 8001 | FastAPI telemetry and RAG backend |
 | `mcp-server` | 8080 | Existing Express and SSE server |
-| `dashboard` | 8501 | New Streamlit UI |
+| `dashboard` | 8501 | Streamlit UI |
 
 ### Environment Variables
 
 ```bash
-# Vector database
-CHROMA_HOST=localhost
-CHROMA_PORT=8000
-
-# Embedding and reranker models
-EMBEDDING_MODEL=microsoft/codebert-base
-RERANKER_MODEL=cross-encoder/ms-marco-MiniLM-L-6-v2
-EMBEDDING_DEVICE=cpu
-HF_HOME=/models
-
 # RAG API
 RAG_API_URL=http://localhost:8001
 RAG_API_HOST=0.0.0.0
@@ -67,7 +56,7 @@ MAX_SUBMISSIONS=500
 RETRIEVAL_TOP_K=20
 RERANK_TOP_K=8
 MAX_CONTEXT_TOKENS=4096
-BM25_INDEX_DIR=./bm25_index
+TELEMETRY_CACHE_TTL_SECONDS=30
 ```
 
 ## Dependency Changes
@@ -76,14 +65,17 @@ BM25_INDEX_DIR=./bm25_index
 
 Added:
 
-- `sentence-transformers` for CodeBERT embeddings
-- `chromadb` for the vector database client
-- `rank-bm25` for lexical search
-- `tree-sitter` for AST parsing
 - `fastapi` and `uvicorn` for the RAG API
 - `pydantic` v2 for schema validation
 - `streamlit` and `plotly` for the dashboard
 - `scikit-learn` for evaluation metrics
+- `tree-sitter` for the fixture-only ingestion summary
+
+Removed:
+
+- `chromadb` for the vector database client
+- `sentence-transformers`, `torch`, `transformers`, and `accelerate`
+- `rank-bm25` for lexical search
 
 Kept:
 
@@ -115,29 +107,16 @@ Existing collections are unchanged:
 - `UserProfileCache`
 - `RatingHistoryCache`
 
-### ChromaDB
+### Telemetry Evidence
 
-The `code_chunks` collection stores embedded code segments with flat metadata:
+There is no vector collection. `/retrieve` builds evidence from the Codeforces API (or fixtures) on demand:
 
-- `handle`
-- `contestId`
-- `submissionId`
-- `problemIndex`
-- `problemName`
-- `problemRating`
-- `tags` as a comma-separated string
-- `verdict`
-- `language`
-- `chunk_type`
-- `name`
-- `parent_name`
-- `start_line`
-- `end_line`
-- `failure_patterns` as a comma-separated string
-- `ratingUpdateTimeSeconds`
-- `tag_<slug>` boolean flags for exact tag filters
+- Recent problem attempts from `user.status`
+- Weak-tag statistics from verdicts and problem tags
+- Rating-gap examples from problem ratings and the current rating
+- Rating-bucket progression and plateau detection from `user.rating`
 
-Chroma metadata values must be flat scalars. Tags are therefore stored both as the `tags` string and as per-tag boolean fields such as `tag_dp=true`.
+Each evidence item is returned in the existing `RetrievedChunk` shape with `chunkType` set to `recent_attempt`, `weak_tag`, `rating_gap`, or `rating_progress`. Legacy code-chunk IDs in the evaluation fixtures are matched to telemetry evidence through their embedded submission IDs.
 
 ## Code Migration Checklist
 
@@ -157,7 +136,7 @@ Chroma metadata values must be flat scalars. Tags are therefore stored both as t
 ### Dashboard Users
 
 - [ ] Open `http://localhost:8501`.
-- [ ] Ingest data before using the handle.
+- [ ] Enter a handle and load telemetry.
 - [ ] Use the Trajectory, Weakness, RAG, and Evaluation tabs.
 
 ## Testing and Evaluation
@@ -183,12 +162,13 @@ curl http://localhost:8080/health
 
 ## Breaking Changes Summary
 
-1. New required services: ChromaDB, RAG API, and dashboard.
-2. New environment variables for ChromaDB, models, ingestion, and LLM selection.
-3. Expanded Python dependency set, split by service.
-4. Docker Compose now orchestrates five services.
-5. MCP tools are extended; the original tools remain backward compatible.
-6. The default LLM provider is `mock`. Set `LLM_PROVIDER` to use a real provider.
+1. New services: RAG API and dashboard. ChromaDB is no longer required.
+2. Retrieval returns Codeforces telemetry evidence instead of code chunks. The response schema is unchanged.
+3. Code-chunk IDs in existing evaluation fixtures are mapped by submission ID.
+4. Python dependencies are split by service and no longer include embedding or vector-search packages.
+5. Docker Compose orchestrates four services: MongoDB, RAG API, MCP server, and dashboard.
+6. MCP tools are extended; the original tools remain backward compatible.
+7. The default LLM provider is `mock`. Set `LLM_PROVIDER` to use a real provider.
 
 ## Troubleshooting
 
@@ -196,4 +176,4 @@ curl http://localhost:8080/health
 - Review `docker-compose.yml` for service dependencies and health checks.
 - Start the full stack with `docker compose up --build -d`.
 - Follow logs with `docker compose logs -f <service>`.
-- Inspect collection counts with `curl http://localhost:8001/stats/tourist`.
+- Inspect telemetry evidence counts with `curl http://localhost:8001/stats/tourist`.
