@@ -30,7 +30,7 @@ except ImportError:
 from .schemas import (
     ImprovementPlan, Diagnosis, Recommendation, PracticeProblem,
     RefactoredPattern, Citation, TrendDirection, PriorityLevel,
-    CodeIssue
+    CodeIssue, StudyBlock
 )
 from .context import (
     assemble_context, format_context_for_generation,
@@ -46,6 +46,36 @@ OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "codellama:13b")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
 LLM_MAX_TOKENS = int(os.getenv("LLM_MAX_TOKENS", "4096"))
+
+STUDY_PLAN_PROMPT = """
+=== COACHING PLAN REQUIREMENTS ===
+Write like a practical competitive programming coach, not a generic summarizer.
+Use only the user-specific statistics and cited problem attempts above.
+
+1. coachSummary: 2-4 sentences explaining why the user is plateauing or losing
+   rating. Name the weakest tag, the most common failed verdict, and the rating
+   band where it happens. Be direct but encouraging.
+2. weeklySchedule: 5-7 daily blocks. Every block must include:
+   - day: e.g. "Day 1"
+   - focus: a short action-oriented title
+   - warmupRating: a comfortable warm-up rating
+   - coreRating: a range such as "1400-1500"
+   - stretchRating: a harder target
+   - timeLimitMinutes: a realistic per-problem time limit
+   - editorialGuidance: exactly when to read the editorial
+   - tasks: 2-3 concrete actions
+   Build the week around recent failed problems, the weakest tags, timed sets,
+   and one review/rest day. Raise the core band only after consistency improves.
+3. contestStrategy: 3-4 concrete habits for the next live contest. Include time
+   cutoffs, when to switch problems, and a pre-submit edge-case checklist.
+4. recommendations: keep each recommendation focused on one weak tag, explain
+   the evidence in plain language, and include specific real problem IDs.
+5. Never claim to have seen source code. The public API only exposes rating,
+   verdict, tag, and problem-attempt data.
+
+Return JSON only. Use camelCase keys matching the ImprovementPlan schema:
+coachSummary, weeklySchedule, contestStrategy, recommendations, diagnosis.
+"""
 
 
 # --- Data-Driven Plan Helpers --------------------------------------------------
@@ -403,10 +433,10 @@ def _describe_issue(
     summary = " ".join(parts)
     if verdict_counts:
         common = ", ".join(
-            f"{verdict} ({count})"
+            f"{_verdict_label(verdict)} ({count})"
             for verdict, count in verdict_counts.most_common(3)
         )
-        summary += f". Most common verdicts: {common}."
+        summary += f". Most common result{'s' if len(verdict_counts) != 1 else ''}: {common}."
     else:
         summary += f". Focus on {tag} fundamentals and edge cases."
 
@@ -551,6 +581,303 @@ def _build_user_summary(
     return "\n".join(lines)
 
 
+def _round_rating(value: int, step: int = 100) -> int:
+    """Round a rating target to a friendly Codeforces band."""
+    return max(800, int(round(value / step) * step))
+
+
+def _verdict_label(verdict: Optional[str]) -> str:
+    """Turn API verdict names into coach-friendly labels."""
+    return {
+        "OK": "accepted",
+        "WRONG_ANSWER": "wrong answer",
+        "TIME_LIMIT_EXCEEDED": "time limit exceeded",
+        "MEMORY_LIMIT_EXCEEDED": "memory limit exceeded",
+        "RUNTIME_ERROR": "runtime error",
+        "COMPILATION_ERROR": "compilation error",
+    }.get(verdict or "", (verdict or "unknown").replace("_", " ").lower())
+
+
+def _problem_label(problem: PracticeProblem) -> str:
+    return f"{problem.contest_id}{problem.index} ({problem.name})"
+
+
+def _build_coach_summary(
+    diagnosis: Diagnosis,
+    submissions: List[Dict[str, Any]],
+    weak_tags: List[Dict[str, Any]],
+) -> str:
+    """Explain the main bottleneck using the user's actual results."""
+    failed = [
+        submission for submission in submissions
+        if submission.get("verdict") not in (None, "OK")
+    ]
+    verdict_counts = Counter(
+        submission.get("verdict") or "UNKNOWN"
+        for submission in failed
+    )
+    top_tag = weak_tags[0] if weak_tags else None
+    current = diagnosis.current_rating
+    trend_word = {
+        "improving": "upward",
+        "declining": "downward",
+        "stable": "steady",
+        "volatile": "unevenly",
+        "unknown": "without a clear direction",
+    }.get(diagnosis.rating_trend.value, "steady")
+
+    opening = (
+        f"Your rating is trending {trend_word} around {current} "
+        f"after {diagnosis.total_contests} rated contests"
+        if current else
+        f"Your profile has {diagnosis.total_contests} rated contests"
+    )
+
+    if top_tag:
+        failed_count = top_tag.get("failedSubmissions", 0)
+        attempted = top_tag.get("attemptedProblems", 0)
+        avg_rating = top_tag.get("avgRating")
+        opening += (
+            f", but {failed_count} failed submission"
+            f"{'s' if failed_count != 1 else ''} in {top_tag['tag']} "
+            f"across {attempted} attempted problem"
+            f"{'s' if attempted != 1 else ''}"
+        )
+        if avg_rating:
+            opening += f" around rating {avg_rating}"
+        opening += (
+            " is the clearest bottleneck."
+            if failed_count == 1 else
+            " are the clearest bottleneck."
+        )
+    else:
+        opening += ". The next step is to build consistency with a focused practice cycle."
+
+    if not failed:
+        return (
+            f"{opening} Your recent submissions are mostly accepted, so the plan "
+            "below focuses on stretching your rating and protecting clean execution "
+            "under contest pressure."
+        )
+
+    wa_count = verdict_counts.get("WRONG_ANSWER", 0)
+    tle_count = verdict_counts.get("TIME_LIMIT_EXCEEDED", 0)
+    re_count = verdict_counts.get("RUNTIME_ERROR", 0)
+    common = verdict_counts.most_common(1)[0][0] if verdict_counts else "UNKNOWN"
+
+    if wa_count:
+        verb = "points" if wa_count == 1 else "point"
+        detail = (
+            f"{wa_count} wrong-answer result{'s' if wa_count != 1 else ''} "
+            f"{verb} to correctness and edge-case checks as the main gap"
+        )
+    elif tle_count:
+        verb = "points" if tle_count == 1 else "point"
+        detail = (
+            f"{tle_count} time-limit miss{'es' if tle_count != 1 else ''} "
+            f"{verb} to complexity or implementation efficiency as the main gap"
+        )
+    elif re_count:
+        verb = "points" if re_count == 1 else "point"
+        detail = (
+            f"{re_count} runtime error{'s' if re_count != 1 else ''} "
+            f"{verb} to implementation safety and boundary handling as the main gap"
+        )
+    else:
+        detail = (
+            f"The most common miss is {_verdict_label(common)}, so focus on "
+            "turning partially correct ideas into accepted submissions"
+        )
+
+    extra = ""
+    if tle_count and wa_count:
+        extra = (
+            f" You also lost {tle_count} attempt"
+            f"{'s' if tle_count != 1 else ''} to time limits, so timed practice "
+            "and complexity checks belong in every session."
+        )
+    elif wa_count:
+        extra = (
+            " Before every submission, test small inputs, duplicate values, and "
+            "the maximum constraint case."
+        )
+
+    return (
+        f"{opening} {detail}.{extra} Follow this cycle for two weeks, then raise "
+        "the core practice band by 100 rating points if your accuracy stays above 70%."
+    )
+
+
+def _build_weekly_schedule(
+    diagnosis: Diagnosis,
+    recommendations: List[Recommendation],
+    submissions: List[Dict[str, Any]],
+) -> List[StudyBlock]:
+    """Build a concrete seven-day training cycle from the diagnosis."""
+    current = diagnosis.current_rating or 1200
+    warmup = _round_rating(current - 200)
+    core_low = _round_rating(current - 100)
+    core_high = max(core_low + 100, _round_rating(current + 100))
+    stretch = max(core_high + 100, _round_rating(current + 200))
+
+    focus_tag = (
+        recommendations[0].tag
+        if recommendations else
+        (diagnosis.weak_tags[0].get("tag") if diagnosis.weak_tags else "implementation")
+    )
+    second_tag = (
+        recommendations[1].tag
+        if len(recommendations) > 1 else focus_tag
+    )
+
+    practice_problems = []
+    seen = set()
+    for recommendation in recommendations:
+        for problem in recommendation.practice_problems:
+            key = (problem.contest_id, problem.index)
+            if key in seen:
+                continue
+            seen.add(key)
+            practice_problems.append(problem)
+
+    first_problem = (
+        f"Upsolve {_problem_label(practice_problems[0])} without opening the editorial for 30 minutes."
+        if practice_problems else
+        f"Pick one recent {focus_tag} problem you did not finish and solve it from scratch."
+    )
+    second_problem = (
+        f"Re-solve {_problem_label(practice_problems[1])} and write down the key idea in one sentence."
+        if len(practice_problems) > 1 else
+        f"Re-solve one recent {focus_tag} problem and compare your new approach with your first attempt."
+    )
+
+    return [
+        StudyBlock(
+            day="Day 1",
+            focus="Warm-up and clean implementation",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=25,
+            editorialGuidance="Use hints only after 20 minutes; read the editorial after 30 minutes.",
+            tasks=[
+                f"Solve two {warmup}-rated implementation problems in 25 minutes each.",
+                "Rewrite one accepted solution from your last contest from memory.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 2",
+            focus="Upsolve recent misses",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=30,
+            editorialGuidance="Read the editorial only after a focused 30-minute attempt, then re-code it without copying.",
+            tasks=[
+                first_problem,
+                "Write the single edge case that broke your first approach.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 3",
+            focus=f"Weak-topic drill: {focus_tag}",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=35,
+            editorialGuidance="Read the editorial after each attempt only if you are still stuck after 35 minutes.",
+            tasks=[
+                f"Solve three {core_low}-{core_high} problems tagged {focus_tag}; 35 minutes each.",
+                f"Finish with one {second_tag} problem at {stretch} if the core set felt comfortable.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 4",
+            focus="Mixed timed set",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=90,
+            editorialGuidance="Keep editorials closed during the timed set. Review only after the timer ends.",
+            tasks=[
+                f"Run a 90-minute set: one {warmup}, two {core_low}-{core_high}, and one {stretch} problem.",
+                "Stop when the timer ends, even if a problem is unfinished.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 5",
+            focus="Review and consolidate",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=40,
+            editorialGuidance="Use the editorial only to compare approaches after you finish your own review.",
+            tasks=[
+                second_problem,
+                "Write a five-line pre-submit checklist for your next contest.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 6",
+            focus="Contest simulation",
+            warmupRating=warmup,
+            coreRating=f"{core_low}-{core_high}",
+            stretchRating=stretch,
+            timeLimitMinutes=120,
+            editorialGuidance="Do not open editorials during the simulation. Save review for the next day.",
+            tasks=[
+                "Run a two-hour virtual contest with the same rules as a live round.",
+                "Record the moment you decided to switch problems and why.",
+            ],
+        ),
+        StudyBlock(
+            day="Day 7",
+            focus="Rest and review",
+            warmupRating=None,
+            coreRating=None,
+            stretchRating=None,
+            timeLimitMinutes=30,
+            editorialGuidance="No new problems today. Review notes and read one editorial for a problem you already solved.",
+            tasks=[
+                "Review your week: what failed, what improved, and what remains unclear.",
+                "Choose the next weak topic for the following cycle.",
+            ],
+        ),
+    ]
+
+
+def _build_contest_strategy(
+    diagnosis: Diagnosis,
+    submissions: List[Dict[str, Any]],
+) -> List[str]:
+    """Return concrete habits for the next live contest."""
+    verdicts = Counter(
+        submission.get("verdict") or "UNKNOWN"
+        for submission in submissions
+        if submission.get("verdict") not in (None, "OK")
+    )
+    rules = [
+        "Spend no more than 8 minutes on the first problem. If the idea is unclear, move on and return later.",
+        "After two failed submissions on the same problem, switch problems. Come back with a fresh approach after 10 minutes.",
+        "Before every submission, check n=1, empty input, duplicate values, maximum constraints, and integer overflow.",
+    ]
+
+    if verdicts.get("TIME_LIMIT_EXCEEDED"):
+        rules.append(
+            "Estimate the time complexity before coding. If it is close to the limit, optimize I/O and data structures first."
+        )
+    elif verdicts.get("WRONG_ANSWER"):
+        rules.append(
+            "Run a 30-second correctness checklist before submitting, especially for greedy and DP problems."
+        )
+    else:
+        rules.append(
+            "Use the final 10 minutes to re-read edge cases instead of starting a new problem."
+        )
+
+    return rules[:4]
+
+
 def _build_data_driven_plan(
     handle: str,
     rating_history: List[Dict[str, Any]],
@@ -574,6 +901,13 @@ def _build_data_driven_plan(
         current_rating=analysis.get("currentRating"),
         mode=mode,
     )
+    coach_summary = _build_coach_summary(diagnosis, submissions, weak_tags)
+    weekly_schedule = _build_weekly_schedule(
+        diagnosis,
+        recommendations,
+        submissions,
+    )
+    contest_strategy = _build_contest_strategy(diagnosis, submissions)
 
     return ImprovementPlan(
         handle=handle,
@@ -584,6 +918,9 @@ def _build_data_driven_plan(
         modelVersion="rag-v1-telemetry",
         totalChunksAnalyzed=len(chunks),
         retrievalStats={},
+        coachSummary=coach_summary,
+        weeklySchedule=weekly_schedule,
+        contestStrategy=contest_strategy,
     )
 
 
@@ -756,6 +1093,7 @@ def generate_improvement_plan(
             focus,
             user_summary=user_summary,
         )
+        prompt += "\n" + STUDY_PLAN_PROMPT
 
         print(f"[generate] Calling LLM ({llm.provider})...")
         response_text = llm.generate(prompt)

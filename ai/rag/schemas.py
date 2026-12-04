@@ -153,6 +153,23 @@ class Diagnosis(BaseModel):
     model_config = {"populate_by_name": True}
 
 
+class StudyBlock(BaseModel):
+    """One day in a personalized training cycle."""
+    day: str
+    focus: str
+    warmup_rating: Optional[int] = Field(None, alias="warmupRating")
+    core_rating: Optional[str] = Field(None, alias="coreRating")
+    stretch_rating: Optional[int] = Field(None, alias="stretchRating")
+    time_limit_minutes: int = Field(45, alias="timeLimitMinutes")
+    editorial_guidance: str = Field(
+        "Read the editorial only after a focused attempt.",
+        alias="editorialGuidance",
+    )
+    tasks: List[str] = Field(default_factory=list)
+
+    model_config = {"populate_by_name": True}
+
+
 class ImprovementPlan(BaseModel):
     """Complete improvement plan for a user."""
     handle: str
@@ -163,6 +180,9 @@ class ImprovementPlan(BaseModel):
     model_version: str = Field(default="rag-v1", alias="modelVersion")
     total_chunks_analyzed: int = Field(alias="totalChunksAnalyzed")
     retrieval_stats: Dict[str, Any] = Field(default_factory=dict, alias="retrievalStats")
+    coach_summary: str = Field("", alias="coachSummary")
+    weekly_schedule: List[StudyBlock] = Field(default_factory=list, alias="weeklySchedule")
+    contest_strategy: List[str] = Field(default_factory=list, alias="contestStrategy")
     
     model_config = {"populate_by_name": True}
 
