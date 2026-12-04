@@ -21,11 +21,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from ai.ingest.fetch import fetch_all
-from ai.rag.api import app as rag_app
 from ai.rag.retrieve import retrieve_chunks
 from ai.rag.generate import generate_improvement_plan, generate_rating_analysis
-from ai.rag.schemas import ImprovementPlan, RatingAnalysis
-from ai.rag.eval import run_full_evaluation
 
 
 # --- Configuration -------------------------------------------------------------
@@ -94,8 +91,8 @@ def init_session_state():
         st.session_state.improvement_plan = None
     if "retrieved_chunks" not in st.session_state:
         st.session_state.retrieved_chunks = []
-    if "eval_report" not in st.session_state:
-        st.session_state.eval_report = None
+    if "rating_analysis" not in st.session_state:
+        st.session_state.rating_analysis = None
 
 
 init_session_state()
@@ -169,6 +166,9 @@ with st.sidebar:
             st.session_state.mode = mode_value
             with st.spinner(f"Fetching telemetry for {handle}..."):
                 asyncio.run(load_data(handle, mode_value))
+            st.session_state.improvement_plan = None
+            st.session_state.retrieved_chunks = []
+            st.session_state.rating_analysis = None
             st.success(f"Loaded {len(st.session_state.rating_data)} contests, {len(st.session_state.submissions)} submissions")
             st.rerun()
         else:
@@ -579,79 +579,73 @@ else:
     # --- Tab 4: AI Coach --------------------------------------------------------
     with tab4:
         st.header("AI Coach")
-        
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            if st.button("Analyze Profile", use_container_width=True):
-                with st.spinner("Analyzing profile..."):
-                    report = run_full_evaluation(st.session_state.handle)
-                    st.session_state.eval_report = report
-                st.success("Profile analysis complete!")
-                st.rerun()
-        
-        with col2:
-            if st.button("Show System Stats", use_container_width=True):
-                with st.spinner("Fetching stats..."):
-                    # This would call the /stats endpoint
-                    st.info("Stats endpoint not yet connected in demo mode")
-        
-        # Display evaluation report
-        if st.session_state.eval_report:
-            report = st.session_state.eval_report
-            
-            st.subheader("Evidence Metrics")
-            retr_summary = report.summary["retrieval"]
-            col1, col2, col3, col4 = st.columns(4)
-            with col1:
-                st.metric("Recall@5", f"{retr_summary['avg_recall_at_5']:.1%}")
-            with col2:
-                st.metric("nDCG@10", f"{retr_summary['avg_ndcg_at_10']:.3f}")
-            with col3:
-                st.metric("Precision@5", f"{retr_summary['avg_precision_at_5']:.1%}")
-            with col4:
-                st.metric("MRR", f"{retr_summary['avg_mrr']:.3f}")
-            
-            st.subheader("Study Plan Metrics")
-            gen_summary = report.summary["generation"]
-            col1, col2, col3 = st.columns(3)
-            with col1:
-                st.metric("Citation Accuracy", f"{gen_summary['citation_accuracy']:.1%}")
-            with col2:
-                st.metric("Schema Validity", "Yes" if gen_summary['schema_validity'] else "No")
-            with col3:
-                st.metric("Avg Recommendations", f"{gen_summary['avg_recommendations']:.1f}")
-            
-            st.subheader("Performance Metrics")
-            ana_summary = report.summary["analytics"]
-            col1, col2, col3, col4 = st.columns(4)
-            with col1:
-                st.metric("MAE", f"{ana_summary['mae']:.1f}")
-            with col2:
-                st.metric("RMSE", f"{ana_summary['rmse']:.1f}")
-            with col3:
-                st.metric("vs Baseline", f"{ana_summary['improvement_vs_baseline']:+.1f}%")
-            with col4:
-                st.metric("Within +/-50", f"{ana_summary['prediction_within_50']:.1%}")
-            
-            # Detailed breakdown
-            with st.expander("Detailed Evidence Results"):
-                for r in report.retrieval:
-                    st.markdown(f"**Query:** {r.query}")
-                    st.json({
-                        "recall_at_k": r.recall_at_k,
-                        "ndcg_at_k": r.ndcg_at_k,
-                        "precision_at_k": r.precision_at_k,
-                        "mrr": r.mrr
-                    })
-            
-            with st.expander("Detailed Study Plan Results"):
-                for g in report.generation:
-                    st.json(g.model_dump(by_alias=True))
-            
-            with st.expander("Detailed Performance Results"):
-                for a in report.analytics:
-                    st.json(a.model_dump(by_alias=True))
+
+        if not st.session_state.rating_data:
+            st.info("Fetch telemetry first so the coach can review your profile.")
+        else:
+            if st.button("Analyze Profile", type="primary", use_container_width=True):
+                with st.spinner("Reviewing your rating history..."):
+                    st.session_state.rating_analysis = generate_rating_analysis(
+                        handle=st.session_state.handle,
+                        rating_history=st.session_state.rating_data,
+                        include_prediction=True,
+                    )
+                st.success("Profile review ready!")
+
+            analysis = st.session_state.rating_analysis
+            if analysis:
+                if analysis.get("error"):
+                    st.error(analysis["error"])
+                else:
+                    st.subheader("Profile Snapshot")
+                    col1, col2, col3, col4 = st.columns(4)
+                    with col1:
+                        st.metric("Current Rating", analysis.get("currentRating") or "N/A")
+                    with col2:
+                        st.metric("Max Rating", analysis.get("maxRating") or "N/A")
+                    with col3:
+                        st.metric("Trend", str(analysis.get("trend", "unknown")).title())
+                    with col4:
+                        st.metric("Volatility", str(analysis.get("volatility", "unknown")).title())
+
+                    prediction = analysis.get("predictions") or {}
+                    predicted_rating = prediction.get("predicted_rating")
+                    if predicted_rating is not None:
+                        col1, col2 = st.columns(2)
+                        with col1:
+                            st.metric("Projected Next Rating", predicted_rating)
+                        with col2:
+                            st.metric("Prediction Confidence", str(prediction.get("confidence", "unknown")).title())
+
+                    major_drops = analysis.get("majorDrops") or []
+                    major_gains = analysis.get("majorGains") or []
+                    if major_drops or major_gains:
+                        with st.expander("Recent Rating Shifts", expanded=False):
+                            if major_drops:
+                                st.markdown("**Major drops**")
+                                for item in major_drops[-3:]:
+                                    st.markdown(
+                                        f"- {item['contestName']}: {item['change']:+d} "
+                                        f"(new rating {item['newRating']})"
+                                    )
+                            if major_gains:
+                                st.markdown("**Major gains**")
+                                for item in major_gains[-3:]:
+                                    st.markdown(
+                                        f"- {item['contestName']}: {item['change']:+d} "
+                                        f"(new rating {item['newRating']})"
+                                    )
+            else:
+                st.caption("Run the profile analysis to see your current form, projected next rating, and coach focus.")
+
+        plan = st.session_state.improvement_plan
+        if plan and plan.recommendations:
+            top_recommendation = plan.recommendations[0]
+            st.subheader("Coach Focus")
+            st.markdown(f"**{top_recommendation.tag}**: {top_recommendation.issue_summary}")
+            st.caption("Open Training Plan for the full study plan and practice problems.")
+        elif st.session_state.rating_data:
+            st.info("Build a study plan in the Training Plan tab to get a specific next focus.")
 
 # --- Footer --------------------------------------------------------------------
 
